@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="Un espace simple pour retrouver les projets et outils du quotidien.">
+  <title>Mes projets — Des outils utiles, au même endroit</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17231f;
+      background: #f5f6f2;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --ink: #17231f;
+      --muted: #6b7771;
+      --green: #245c43;
+      --line: #e4e9e3;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 86% 0%, rgb(226 234 224 / 72%), transparent 31rem),
+        #f5f6f2;
+    }
+
+    a { color: inherit; }
+    a:focus-visible { outline: 3px solid #83ad91; outline-offset: 4px; }
+
+    .page-shell {
+      width: min(1120px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .site-header {
+      display: flex;
+      min-height: 88px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgb(214 222 214 / 74%);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--green);
+      color: white;
+    }
+
+    .brand-mark svg { width: 19px; height: 19px; }
+    .brand-name { font-size: 15px; font-weight: 720; letter-spacing: -0.045em; }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .site-nav a {
+      color: #56635c;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+
+    .site-nav a:hover { color: var(--green); }
+    .site-nav .nav-cta { color: var(--green); }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      min-height: 470px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 40px;
+      margin-top: 32px;
+      padding: clamp(42px, 6vw, 70px);
+      overflow: hidden;
+      border: 1px solid rgb(255 255 255 / 28%);
+      border-radius: 24px;
+      background-image:
+        linear-gradient(90deg, rgb(13 20 47 / 94%) 0%, rgb(13 20 47 / 78%) 46%, rgb(13 20 47 / 28%) 100%),
+        linear-gradient(0deg, rgb(13 20 47 / 38%), transparent 58%),
+        url("./IMG_0036.jpeg");
+      background-position: center, center, center 48%;
+      background-size: cover;
+      box-shadow: 0 24px 60px rgb(26 33 67 / 15%);
+      color: #fff;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 20px;
+      color: #f7d15b;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 19px;
+      height: 1px;
+      background: currentColor;
+      content: "";
+    }
+
+    h1 {
+      max-width: 680px;
+      margin: 0;
+      font-size: clamp(42px, 7vw, 76px);
+      font-weight: 570;
+      letter-spacing: -0.078em;
+      line-height: 0.99;
+    }
+
+    h1 span { color: #f7d15b; }
+
+    .hero-copy {
+      max-width: 440px;
+      margin: 23px 0 0;
+      color: rgb(255 255 255 / 82%);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .hero-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 7px;
+      color: rgb(255 255 255 / 86%);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f7d15b;
+      box-shadow: 0 0 0 4px rgb(247 209 91 / 20%);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 19px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 650;
+      letter-spacing: -0.05em;
+    }
+
+    .section-count {
+      color: #7c8780;
+      font-size: 11px;
+      font-weight: 560;
+    }
+
+    .project-card {
+      display: grid;
+      min-height: 345px;
+      grid-template-columns: minmax(0, 1.04fr) minmax(320px, 0.96fr);
+      overflow: hidden;
+      border: 1px solid #e3e8e1;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 16px 42px rgb(37 57 43 / 5%);
+    }
+
+    .project-card + .project-card { margin-top: 16px; }
+
+    .project-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: clamp(30px, 5vw, 52px);
+    }
+
+    .project-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border: 1px solid #e1ebe2;
+      border-radius: 999px;
+      background: #f4f8f3;
+      color: #426d4e;
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .project-status::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #5b9669;
+      content: "";
+    }
+
+    .project-info h3 {
+      margin: 23px 0 11px;
+      font-size: clamp(27px, 4vw, 38px);
+      font-weight: 620;
+      letter-spacing: -0.065em;
+      line-height: 1.05;
+    }
+
+    .project-description {
+      max-width: 395px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .project-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 21px;
+    }
+
+    .project-meta span {
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: #f3f5f2;
+      color: #627068;
+      font-size: 10px;
+      font-weight: 580;
+    }
+
+    .project-link {
+      display: inline-flex;
+      min-height: 43px;
+      align-items: center;
+      gap: 11px;
+      margin-top: auto;
+      padding: 0 16px;
+      border-radius: 9px;
+      background: var(--green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 650;
+      text-decoration: none;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+
+    .project-link:hover { transform: translateY(-1px); background: #194a34; }
+    .project-link svg { width: 15px; height: 15px; }
+
+    .project-visual {
+      display: grid;
+      min-height: 345px;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgb(192 211 192 / 54%), transparent 55%),
+        #edf1eb;
+    }
+
+    .preview-card {
+      position: relative;
+      width: min(76%, 310px);
+      aspect-ratio: 1.58;
+      padding: 20px 21px;
+      transform: rotate(-4deg);
+      border: 1px solid rgb(255 255 255 / 90%);
+      border-radius: 14px;
+      background: linear-gradient(140deg, #1d5039, #163d2d);
+      box-shadow: 0 24px 48px rgb(25 58 40 / 25%);
+      color: white;
+    }
+
+    .preview-card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .preview-card-icon {
+      display: grid;
+      width: 22px;
+      height: 22px;
+      place-items: center;
+      border: 1px solid rgb(255 255 255 / 32%);
+      border-radius: 7px;
+    }
+
+    .preview-card-icon svg { width: 13px; height: 13px; }
+
+    .preview-codes {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 23px;
+    }
+
+    .code-unit { text-align: center; }
+
+    .code-grid {
+      display: grid;
+      width: 68px;
+      aspect-ratio: 1;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 2px;
+      padding: 6px;
+      border-radius: 6px;
+      background: white;
+    }
+
+    .code-grid i { border-radius: 1px; background: #214e38; }
+    .code-grid i:nth-child(3n), .code-grid i:nth-child(7n + 2), .code-grid i:nth-child(11n + 1) { opacity: 0; }
+    .code-grid.gold i { background: #b48b3a; }
+
+    .code-unit span {
+      display: block;
+      margin-top: 6px;
+      color: rgb(255 255 255 / 82%);
+      font-size: 6px;
+      font-weight: 650;
+      letter-spacing: 0.09em;
+    }
+
+    .preview-card-bottom {
+      position: absolute;
+      right: 21px;
+      bottom: 13px;
+      left: 21px;
+      display: flex;
+      justify-content: space-between;
+      color: rgb(255 255 255 / 68%);
+      font-size: 6px;
+    }
+
+    .labels-visual {
+      background:
+        radial-gradient(ellipse at 50% 45%, rgb(219 212 190 / 50%), transparent 58%),
+        #f0efe9;
+    }
+
+    .label-preview {
+      width: min(82%, 390px);
+      padding: 14px;
+      transform: rotate(2deg);
+      border: 1px solid #e4e6df;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 20px 42px rgb(47 49 37 / 12%);
+    }
+
+    .label-preview-row {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      align-items: center;
+      gap: 5px 13px;
+      padding: 10px 9px 7px;
+      border: 1px dashed #b5bbb4;
+    }
+
+    .label-preview-row + .label-preview-row { border-top: 0; }
+
+    .label-preview-row strong {
+      color: #17231f;
+      font-size: clamp(10px, 1.25vw, 14px);
+      font-style: italic;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .label-preview-row strong span { color: #e1322d; }
+
+    .label-preview-qr {
+      display: grid;
+      width: 39px;
+      height: 39px;
+      grid-column: 2;
+      place-items: center;
+      justify-self: center;
+      padding: 4px;
+      background: #fff;
+    }
+
+    .label-preview-qr svg { display: block; width: 100%; height: 100%; }
+
+    .coming-section { padding: 52px 0 80px; }
+
+    .coming-card {
+      display: flex;
+      min-height: 91px;
+      align-items: center;
+      gap: 17px;
+      padding: 19px 22px;
+      border: 1px dashed #d8dfd7;
+      border-radius: 14px;
+      background: rgb(255 255 255 / 48%);
+    }
+
+    .coming-icon {
+      display: grid;
+      width: 39px;
+      height: 39px;
+      flex: 0 0 39px;
+      place-items: center;
+      border-radius: 12px;
+      background: #eef1eb;
+      color: #718078;
+      font-size: 23px;
+      font-weight: 350;
+    }
+
+    .coming-card h3 {
+      margin: 0 0 4px;
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .coming-card p {
+      margin: 0;
+      color: #7a857e;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .site-footer {
+      display: flex;
+      min-height: 68px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-top: 1px solid var(--line);
+      color: #7a857e;
+      font-size: 10px;
+    }
+
+    .footer-note { display: flex; align-items: center; gap: 7px; }
+    .footer-note svg { width: 13px; height: 13px; color: #587d61; }
+
+    @media (max-width: 700px) {
+      .page-shell { width: min(100% - 36px, 540px); }
+      .site-header { min-height: 72px; }
+      .site-nav { gap: 19px; }
+      .site-nav a { font-size: 11px; }
+      .hero {
+        grid-template-columns: 1fr;
+        align-items: start;
+        align-content: space-between;
+        gap: 21px;
+        min-height: 560px;
+        margin-top: 20px;
+        padding: 35px 27px 28px;
+        background-image:
+          linear-gradient(180deg, rgb(13 20 47 / 66%) 0%, rgb(13 20 47 / 61%) 44%, rgb(13 20 47 / 88%) 100%),
+          url("./IMG_0036.jpeg");
+        background-position: center, center 46%;
+      }
+      .hero-note { justify-self: start; padding: 0; }
+      .project-card { grid-template-columns: 1fr; }
+      .project-info { min-height: 328px; padding: 30px; }
+      .project-visual { min-height: 260px; }
+      .preview-card { width: min(72%, 290px); }
+      .coming-section { padding: 41px 0 61px; }
+    }
+
+    @media (max-width: 420px) {
+      .page-shell { width: calc(100% - 30px); }
+      .site-nav { gap: 14px; }
+      .site-nav a { font-size: 10px; }
+      .brand-name { font-size: 14px; }
+      .brand-mark { width: 33px; height: 33px; }
+      .hero { min-height: 540px; padding: 31px 22px 25px; }
+      .hero-copy { font-size: 14px; }
+      .project-info { min-height: 345px; padding: 25px; }
+      .project-visual { min-height: 230px; }
+      .coming-card { align-items: flex-start; padding: 17px; }
+      .site-footer { align-items: flex-start; flex-direction: column; justify-content: center; padding: 17px 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Mes projets, accueil">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h6v2h-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">Mes projets</span>
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a href="#projets">Les projets</a>
+        <a href="#a-venir">À venir</a>
+        <a class="nav-cta" href="cartes-qr-code/">Ouvrir un projet <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Espace projets</p>
+          <h1 id="page-title">Des outils utiles,<br><span>au même endroit.</span></h1>
+          <p class="hero-copy">Un espace clair pour retrouver les petits projets qui simplifient le quotidien. Choisissez un outil et reprenez là où vous en étiez.</p>
+        </div>
+        <div class="hero-note"><span class="online-dot" aria-hidden="true"></span>Votre espace, toujours à portée de main</div>
+      </section>
+
+      <section id="projets" aria-labelledby="projects-title">
+        <div class="section-heading">
+          <h2 id="projects-title">Les projets</h2>
+          <span class="section-count">02 disponibles</span>
+        </div>
+
+        <article class="project-card">
+          <div class="project-info">
+            <span class="project-status">Prêt à l’emploi</span>
+            <h3>Cartes QR code</h3>
+            <p class="project-description">Créez une carte d’accès personnalisée avec deux QR codes, puis imprimez-la ou téléchargez-la en image.</p>
+            <div class="project-meta" aria-label="Fonctionnalités">
+              <span>Génération locale</span>
+              <span>Impression A4</span>
+              <span>Personnalisable</span>
+            </div>
+            <a class="project-link" href="cartes-qr-code/">
+              Accéder au projet
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+          <div class="project-visual" aria-hidden="true">
+            <div class="preview-card">
+              <div class="preview-card-top">
+                <span class="preview-card-icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h6v2h-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                CARTE D’ACCÈS
+              </div>
+              <div class="preview-codes">
+                <div class="code-unit">
+                  <div class="code-grid">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                  <span>UTILISATEUR</span>
+                </div>
+                <div class="code-unit">
+                  <div class="code-grid gold">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                  <span>MOT DE PASSE</span>
+                </div>
+              </div>
+              <div class="preview-card-bottom"><span>Format carte · 85,60 × 53,98 mm</span><span>01 / 01</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="project-card">
+          <div class="project-info">
+            <span class="project-status">Éditeur disponible</span>
+            <h3>Etiquettes Retrait</h3>
+            <p class="project-description">Préparez et imprimez des étiquettes avec QR code pour organiser les achats en réserve de retrait.</p>
+            <div class="project-meta" aria-label="Fonctionnalités">
+              <span>Séries modifiables</span>
+              <span>QR code</span>
+              <span>Impression A4</span>
+            </div>
+            <a class="project-link" href="etiquettes-retrait/">
+              Ouvrir l’éditeur
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+          <div class="project-visual labels-visual" aria-hidden="true">
+            <div class="label-preview">
+              <div class="label-preview-row">
+                <strong>EE 01 01 <span>01</span></strong>
+                <span class="label-preview-qr">
+                  <svg viewBox="0 0 21 21" fill="none" aria-hidden="true">
+                    <path fill="#17231f" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM8 1h2v2H8zM11 4h2v2h-2zM8 8h2v2H8zM12 9h2v2h-2zM16 9h2v2h-2zM9 12h2v2H9zM13 13h2v2h-2zM17 13h2v2h-2zM8 16h2v2H8zM12 17h2v2h-2zM16 18h3v2h-3z"/>
+                    <path fill="#fff" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"/>
+                    <path fill="#17231f" d="M3 3h1v1H3zM17 3h1v1h-1zM3 17h1v1H3z"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="label-preview-row">
+                <strong>EE 01 01 <span>02</span></strong>
+                <span class="label-preview-qr">
+                  <svg viewBox="0 0 21 21" fill="none" aria-hidden="true">
+                    <path fill="#17231f" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM8 1h2v2H8zM11 4h2v2h-2zM8 8h2v2H8zM12 9h2v2h-2zM16 9h2v2h-2zM9 12h2v2H9zM13 13h2v2h-2zM17 13h2v2h-2zM8 16h2v2H8zM12 17h2v2h-2zM16 18h3v2h-3z"/>
+                    <path fill="#fff" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"/>
+                    <path fill="#17231f" d="M3 3h1v1H3zM17 3h1v1h-1zM3 17h1v1H3z"/>
+                  </svg>
+                </span>
+              </div>
+              <div class="label-preview-row">
+                <strong>EE 01 01 <span>03</span></strong>
+                <span class="label-preview-qr">
+                  <svg viewBox="0 0 21 21" fill="none" aria-hidden="true">
+                    <path fill="#17231f" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM8 1h2v2H8zM11 4h2v2h-2zM8 8h2v2H8zM12 9h2v2h-2zM16 9h2v2h-2zM9 12h2v2H9zM13 13h2v2h-2zM17 13h2v2h-2zM8 16h2v2H8zM12 17h2v2h-2zM16 18h3v2h-3z"/>
+                    <path fill="#fff" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"/>
+                    <path fill="#17231f" d="M3 3h1v1H3zM17 3h1v1h-1zM3 17h1v1H3z"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="coming-section" id="a-venir" aria-labelledby="coming-title">
+        <div class="section-heading">
+          <h2 id="coming-title">La suite</h2>
+          <span class="section-count">Un espace pour vos prochaines idées</span>
+        </div>
+        <div class="coming-card">
+          <span class="coming-icon" aria-hidden="true">+</span>
+          <div>
+            <h3>De nouveaux projets trouveront leur place ici.</h3>
+            <p>Chaque outil aura sa page dédiée, accessible depuis cet espace.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Mes projets <span aria-hidden="true">·</span> Un espace simple, fait pour vous.</span>
+      <span class="footer-note">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M10 2.5 16 5v4.3c0 3.9-2.5 6.5-6 8.2-3.5-1.7-6-4.3-6-8.2V5l6-2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="m7.5 10 1.7 1.7 3.4-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Des outils qui fonctionnent dans votre navigateur
+      </span>
+    </footer>
+  </div>
+</body>
+</html>

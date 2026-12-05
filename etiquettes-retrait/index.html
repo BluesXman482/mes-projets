@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="Créez et imprimez des étiquettes QR pour les achats en réserve de retrait.">
+  <title>Etiquettes Retrait — Mes projets</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17231f;
+      background: #f5f6f2;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --green: #245c43;
+      --muted: #6b7771;
+      --line: #e2e7e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { min-width: 0; min-height: 100vh; margin: 0; }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #8bb39a; outline-offset: 3px; }
+
+    .page-shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+
+    .site-header {
+      display: flex;
+      min-height: 78px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-mark {
+      display: grid;
+      width: 35px;
+      height: 35px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--green);
+      color: #fff;
+    }
+    .brand-mark svg { width: 18px; height: 18px; }
+    .brand-name { font-size: 14px; font-weight: 700; letter-spacing: -0.035em; }
+
+    .back-link {
+      color: #506258;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .back-link:hover { color: var(--green); }
+
+    .page-intro { padding: 43px 0 27px; }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #4b7859;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 620;
+      letter-spacing: -0.07em;
+      line-height: 1.06;
+    }
+    .intro-copy {
+      max-width: 690px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(270px, 340px) minmax(0, 1fr);
+      align-items: start;
+      gap: 22px;
+      padding-bottom: 56px;
+    }
+
+    .editor-panel, .preview-panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 12px 32px rgb(31 48 36 / 4%);
+    }
+
+    .editor-panel { padding: 22px; }
+    .editor-panel h2, .preview-panel h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 680;
+      letter-spacing: -0.04em;
+    }
+
+    .panel-intro {
+      margin: 7px 0 20px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .fields { display: grid; gap: 15px; }
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #35433b;
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .field input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid #dce3dc;
+      border-radius: 8px;
+      background: #fff;
+      color: #17231f;
+      font: inherit;
+      font-size: 13px;
+    }
+    .field input:focus { border-color: #5b8b68; outline: none; box-shadow: 0 0 0 3px rgb(91 139 104 / 13%); }
+    .field-hint { display: block; margin-top: 6px; color: #818a84; font-size: 10px; line-height: 1.45; }
+
+    .format-summary {
+      margin: 15px 0 0;
+      padding: 10px 12px;
+      border: 1px solid #e7e9df;
+      border-radius: 9px;
+      background: #f8f8f3;
+      color: #5e695f;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+    .format-actions { margin-top: 9px; }
+    .format-actions .button { width: 100%; }
+
+    .model-note {
+      margin: 18px 0;
+      padding: 12px 13px;
+      border: 1px solid #e7e9df;
+      border-radius: 9px;
+      background: #f8f8f3;
+      color: #5e695f;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+    .model-note strong { color: #36473b; }
+    .model-link { color: var(--green); font-weight: 650; text-underline-offset: 2px; }
+
+    .actions { display: grid; gap: 9px; }
+    .button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .button-primary { background: var(--green); color: #fff; }
+    .button-primary:hover { background: #194a34; }
+    .button-secondary { border-color: #dce3dc; background: #fff; color: #334139; }
+    .button-secondary:hover { background: #f5f7f4; }
+
+    .status-message {
+      min-height: 18px;
+      margin: 10px 0 0;
+      color: #546c5c;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .status-message[data-error="true"] { color: #a13b31; }
+
+    .preview-panel { min-width: 0; padding: 20px; }
+    .preview-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .preview-count { color: #718078; font-size: 10px; white-space: nowrap; }
+
+    .preview-list { display: grid; min-width: 0; gap: 18px; }
+    .page-group { min-width: 0; }
+    .page-caption { margin: 0 0 7px; color: #68756e; font-size: 10px; font-weight: 620; }
+    .print-sheet {
+      display: grid;
+      grid-template-columns: repeat(var(--label-columns, 1), minmax(0, 1fr));
+      grid-auto-rows: var(--label-height-mm, 18mm);
+      align-content: start;
+      width: 100%;
+      min-height: 297mm;
+      min-width: 0;
+      margin: 0 auto;
+      max-width: 210mm;
+      padding: 25mm 16mm;
+      border: 1px solid #e8e9e2;
+      border-radius: 5px;
+      background: #fff;
+      box-shadow: 0 8px 26px rgb(32 39 32 / 7%);
+    }
+
+    .label {
+      display: grid;
+      width: var(--label-width-mm, 125mm);
+      max-width: 100%;
+      height: var(--label-height-mm, 18mm);
+      grid-template-columns: minmax(0, 1fr) var(--label-qr-mm, 15mm);
+      align-items: center;
+      justify-self: start;
+      gap: var(--label-gap-mm, 4mm);
+      padding: 1mm 3mm;
+      border: 0.3mm dashed #222;
+      color: #111;
+    }
+    .label-name {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      font-size: var(--label-font-size, 11px);
+      font-style: normal;
+      font-weight: 800;
+      letter-spacing: 0.015em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .label-number { color: #e12e2a; }
+    .label-qr {
+      display: block;
+      width: var(--label-qr-mm, 15mm);
+      height: var(--label-qr-mm, 15mm);
+      padding: min(1mm, calc(var(--label-qr-mm, 15mm) / 10));
+      background: #fff;
+    }
+    .label-qr img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    @media (max-width: 850px) {
+      .page-shell { width: min(100% - 36px, 680px); }
+      .page-intro { padding-top: 34px; }
+      .workspace { grid-template-columns: 1fr; gap: 16px; }
+      .editor-panel { padding: 19px; }
+      .fields { grid-template-columns: 1fr 1fr; }
+      .field:first-child { grid-column: 1 / -1; }
+      .model-note { margin: 15px 0; }
+      .actions { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .page-shell { width: calc(100% - 28px); }
+      .site-header { min-height: 68px; }
+      .page-intro { padding: 29px 0 21px; }
+      .intro-copy { font-size: 12px; }
+      .editor-panel { padding: 16px; }
+      .fields { grid-template-columns: 1fr; gap: 13px; }
+      .field:first-child { grid-column: auto; }
+      .actions { grid-template-columns: 1fr; }
+      .preview-panel { padding: 14px; }
+      .preview-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .print-sheet { grid-template-columns: minmax(0, 1fr); padding: 18mm 5mm; }
+      .label { grid-template-columns: minmax(0, 1fr) var(--label-qr-mm, 15mm); gap: min(3mm, var(--label-gap-mm, 4mm)); padding: 1mm 2mm; }
+    }
+
+    @media print {
+      @page { size: A4; margin: 0; }
+      :root, body { background: #fff; }
+      .page-shell { width: auto; margin: 0; }
+      .site-header, .page-intro, .editor-panel, .preview-heading, .page-caption { display: none !important; }
+      .workspace { display: block; padding: 0; }
+      .preview-panel { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+      .preview-list { display: block; }
+      .page-group { break-after: page; page-break-after: always; }
+      .page-group:last-child { break-after: auto; page-break-after: auto; }
+      .print-sheet {
+        display: grid;
+        grid-template-columns: repeat(var(--label-columns, 1), minmax(0, 1fr));
+        grid-auto-rows: var(--label-height-mm, 18mm);
+        align-content: start;
+        width: 210mm;
+        height: 297mm;
+        min-height: 297mm;
+        margin: 0;
+        padding: 25mm 16mm;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .label {
+        width: var(--label-width-mm, 125mm);
+        max-width: none;
+        height: var(--label-height-mm, 18mm);
+        grid-template-columns: minmax(0, 1fr) var(--label-qr-mm, 15mm);
+        gap: var(--label-gap-mm, 4mm);
+        padding: 1mm 3mm;
+      }
+      .label-name { font-size: var(--print-label-font-size, var(--label-font-size, 11px)); }
+      .label-qr { width: var(--label-qr-mm, 15mm); height: var(--label-qr-mm, 15mm); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="../" aria-label="Retour à Mes projets">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h6v2h-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">Mes projets</span>
+      </a>
+      <a class="back-link" href="../">← Tous les projets</a>
+    </header>
+
+    <main>
+      <section class="page-intro" aria-labelledby="page-title">
+        <p class="eyebrow">Gestion de la réserve de retrait</p>
+        <h1 id="page-title">Etiquettes Retrait</h1>
+        <p class="intro-copy">Composez une série d’étiquettes avec QR code, vérifiez l’aperçu et imprimez votre sélection sur papier A4.</p>
+      </section>
+
+      <section class="workspace" aria-label="Éditeur et aperçu des étiquettes">
+        <form class="editor-panel" id="label-form" novalidate>
+          <h2>Configurer la série</h2>
+          <p class="panel-intro">Saisissez le code complet de départ et le nombre d’étiquettes à créer.</p>
+
+          <div class="fields">
+            <div class="field">
+              <label for="start-code">Code de départ</label>
+              <input id="start-code" name="start-code" type="text" value="EE 01 01 01" maxlength="32" autocomplete="off" spellcheck="false" required>
+              <span class="field-hint">Groupes séparés par des espaces; le dernier groupe est numérique.</span>
+            </div>
+            <div class="field">
+              <label for="quantity">Nombre d’étiquettes</label>
+              <input id="quantity" name="quantity" type="number" min="1" max="1000" step="1" value="10" required>
+              <span class="field-hint">De 1 à 1 000; une quantité de 1 crée une seule étiquette.</span>
+            </div>
+            <div class="field">
+              <label for="label-width">Largeur de l’étiquette (mm)</label>
+              <input id="label-width" name="label-width" type="number" min="60" max="178" step="1" value="125" required>
+              <span class="field-hint">De 60 à 178 mm, selon la zone imprimable A4.</span>
+            </div>
+            <div class="field">
+              <label for="label-height">Hauteur de l’étiquette (mm)</label>
+              <input id="label-height" name="label-height" type="number" min="12" max="247" step="1" value="18" required>
+              <span class="field-hint">De 12 à 247 mm, selon la zone imprimable A4.</span>
+            </div>
+          </div>
+
+          <p class="format-summary" id="format-summary" role="status" aria-live="polite">
+            Format initial par défaut : 125 × 18 mm · 10 étiquettes par feuille A4. Modifiez les dimensions une fois le format physique confirmé.
+          </p>
+          <div class="format-actions">
+            <button class="button button-secondary" id="save-default-format" type="button">Définir ce nouveau format par défaut</button>
+          </div>
+
+          <p class="model-note">
+            <strong>Modèle repris :</strong> le PDF fourni présente des étiquettes « EE 01 01 », numéro rouge et dix éléments par page au format par défaut 125 × 18 mm. La capacité s’adapte aux dimensions personnalisées. Chaque QR code encode l’identifiant complet.
+            <a class="model-link" href="../Retrait%20EE.pdf" target="_blank" rel="noopener">Consulter Retrait EE.pdf</a>
+          </p>
+
+          <div class="actions">
+            <button class="button button-primary" type="submit">Mettre à jour l’aperçu</button>
+            <button class="button button-secondary" id="print-labels" type="button">Imprimer les étiquettes</button>
+          </div>
+          <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+        </form>
+
+        <section class="preview-panel" aria-labelledby="preview-title">
+          <div class="preview-heading">
+            <h2 id="preview-title">Aperçu papier</h2>
+            <span class="preview-count" id="preview-count">10 étiquettes · 1 page</span>
+          </div>
+          <div class="preview-list" id="preview-list" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="../cartes-qr-code/vendor/qrcode.min.js"></script>
+  <script>
+    (() => {
+      const form = document.getElementById("label-form");
+      const startCodeInput = document.getElementById("start-code");
+      const quantityInput = document.getElementById("quantity");
+      const labelWidthInput = document.getElementById("label-width");
+      const labelHeightInput = document.getElementById("label-height");
+      const preview = document.getElementById("preview-list");
+      const count = document.getElementById("preview-count");
+      const status = document.getElementById("status-message");
+      const formatSummary = document.getElementById("format-summary");
+      const defaultLabelWidth = 125;
+      const defaultLabelHeight = 18;
+      const printableWidth = 178;
+      const printableHeight = 247;
+      const formatStorageKey = "etiquettes-retrait.default-format.v1";
+      let storageWarning = "";
+      let defaultFormat = { width: defaultLabelWidth, height: defaultLabelHeight, persisted: false };
+      let activeDimensions = { width: defaultLabelWidth, height: defaultLabelHeight, qrSize: 15, gap: 4, columns: 1, rows: 10, capacity: 10 };
+
+      function getSheetLayout(width, height) {
+        const columns = Math.floor(printableWidth / width);
+        const rows = Math.floor(printableHeight / height);
+        if (width === defaultLabelWidth && height === defaultLabelHeight) {
+          return { columns: 1, rows: 10, capacity: 10 };
+        }
+        return { columns, rows, capacity: columns * rows };
+      }
+
+      function isValidFormat(width, height) {
+        return Number.isFinite(width) && width >= 60 && width <= printableWidth &&
+          Number.isFinite(height) && height >= 12 && height <= printableHeight;
+      }
+
+      function readStoredFormat() {
+        let stored;
+        try {
+          stored = localStorage.getItem(formatStorageKey);
+        } catch (error) {
+          storageWarning = `Le format par défaut enregistré n’a pas pu être lu : ${error instanceof Error ? error.message : "accès au stockage indisponible."}`;
+          return null;
+        }
+        if (!stored) return null;
+
+        try {
+          const format = JSON.parse(stored);
+          if (!isValidFormat(format.width, format.height)) {
+            storageWarning = "Le format par défaut enregistré est invalide; les dimensions initiales sont conservées.";
+            return null;
+          }
+          return { width: format.width, height: format.height, persisted: true };
+        } catch (error) {
+          storageWarning = `Le format par défaut enregistré n’a pas pu être lu : ${error instanceof Error ? error.message : "données invalides."}`;
+          return null;
+        }
+      }
+
+      const storedFormat = readStoredFormat();
+      if (storedFormat) {
+        defaultFormat = storedFormat;
+        labelWidthInput.value = String(storedFormat.width);
+        labelHeightInput.value = String(storedFormat.height);
+      }
+
+      function formatMillimetres(value) {
+        return Number(value.toFixed(1)).toString();
+      }
+
+      function updateFormatSummary() {
+        const width = labelWidthInput.valueAsNumber;
+        const height = labelHeightInput.valueAsNumber;
+        if (!Number.isFinite(width) || width < 60 || width > printableWidth ||
+            !Number.isFinite(height) || height < 12 || height > printableHeight) {
+          formatSummary.textContent = "Saisissez une largeur de 60 à 178 mm et une hauteur de 12 à 247 mm pour calculer la capacité par feuille A4.";
+          return;
+        }
+
+        const layout = getSheetLayout(width, height);
+        const dimensions = `${formatMillimetres(width)} × ${formatMillimetres(height)} mm`;
+        const defaultDimensions = `${formatMillimetres(defaultFormat.width)} × ${formatMillimetres(defaultFormat.height)} mm`;
+        const isDefault = width === defaultFormat.width && height === defaultFormat.height;
+        let message;
+        if (isDefault) {
+          message = `${defaultFormat.persisted ? "Format par défaut enregistré" : "Format initial par défaut"} : ${dimensions} · ${layout.capacity} étiquettes par feuille A4.`;
+        } else {
+          message = `Format par défaut actuel : ${defaultDimensions}. Format personnalisé sélectionné : ${dimensions} · ${layout.capacity} étiquettes par feuille A4 (${layout.columns} colonne${layout.columns > 1 ? "s" : ""} × ${layout.rows} rangées). Cliquez sur « Mettre à jour l’aperçu » pour appliquer ce format.`;
+        }
+        formatSummary.textContent = storageWarning ? `${message} ${storageWarning}` : message;
+      }
+
+      function getPrintLabelNameWidth(text, dimensions) {
+        const label = document.createElement("article");
+        label.className = "label";
+        Object.assign(label.style, {
+          position: "fixed",
+          top: "-10000px",
+          left: "-10000px",
+          width: `${dimensions.width}mm`,
+          height: `${dimensions.height}mm`,
+          maxWidth: "none",
+          gridTemplateColumns: `minmax(0, 1fr) ${dimensions.qrSize}mm`,
+          gap: `${dimensions.gap}mm`,
+          padding: "1mm 3mm",
+          visibility: "hidden"
+        });
+        const name = document.createElement("div");
+        name.className = "label-name";
+        name.textContent = text;
+        const qr = document.createElement("div");
+        qr.className = "label-qr";
+        qr.style.width = `${dimensions.qrSize}mm`;
+        qr.style.height = `${dimensions.qrSize}mm`;
+        label.append(name, qr);
+        document.body.append(label);
+        const width = name.getBoundingClientRect().width;
+        label.remove();
+        return width;
+      }
+
+      function fitLabelTypography(dimensions, forPrint = false) {
+        const names = [...preview.querySelectorAll(".label-name")];
+        if (!names.length) return;
+
+        const availableWidth = forPrint
+          ? getPrintLabelNameWidth(names[0].textContent, dimensions)
+          : Math.min(...names.map(name => name.getBoundingClientRect().width));
+        const texts = names.map(name => name.textContent);
+        const style = window.getComputedStyle(names[0]);
+        const baseSize = parseFloat(style.fontSize);
+        const letterSpacingRatio = parseFloat(style.letterSpacing) / baseSize || 0;
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Le navigateur ne permet pas de mesurer la typographie des étiquettes.");
+
+        function fits(size) {
+          context.font = `${style.fontStyle} ${style.fontWeight} ${size}px ${style.fontFamily}`;
+          return texts.every(text => {
+            const width = context.measureText(text).width + Math.max(0, [...text].length - 1) * size * letterSpacingRatio;
+            return width <= availableWidth - 1.5;
+          });
+        }
+
+        let lower = 6;
+        let upper = 54;
+        for (let attempt = 0; attempt < 14; attempt += 1) {
+          const middle = (lower + upper) / 2;
+          if (fits(middle)) lower = middle;
+          else upper = middle;
+        }
+        const fontSize = `${Math.floor(lower * 10) / 10}px`;
+        preview.style.setProperty(forPrint ? "--print-label-font-size" : "--label-font-size", fontSize);
+      }
+
+      function applyLabelDimensions(width, height, layout) {
+        const qrSize = Math.min(15, height - 2.6, width - 10);
+        const gap = Math.min(4, Math.max(1, width - qrSize - 8));
+        const dimensions = { width, height, qrSize, gap, columns: layout.columns, rows: layout.rows, capacity: layout.capacity };
+        preview.style.setProperty("--label-width-mm", `${width}mm`);
+        preview.style.setProperty("--label-height-mm", `${height}mm`);
+        preview.style.setProperty("--label-qr-mm", `${qrSize}mm`);
+        preview.style.setProperty("--label-gap-mm", `${gap}mm`);
+        preview.style.setProperty("--label-columns", layout.columns);
+        activeDimensions = dimensions;
+        return dimensions;
+      }
+
+      function createQrCode(value) {
+        const target = document.createElement("div");
+        target.className = "label-qr";
+        target.setAttribute("role", "img");
+        target.setAttribute("aria-label", `QR code ${value}`);
+        new QRCode(target, {
+          width: 128,
+          height: 128,
+          colorDark: "#111111",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M,
+          text: value
+        });
+        const canvas = target.querySelector("canvas");
+        if (!canvas) throw new Error("Le navigateur n’a pas pu générer le QR code.");
+        const image = document.createElement("img");
+        image.src = canvas.toDataURL("image/png");
+        image.alt = "";
+        image.width = 128;
+        image.height = 128;
+        target.replaceChildren(image);
+        return target;
+      }
+
+      function formatCode(groups, number, width) {
+        return [...groups.slice(0, -1), String(number).padStart(width, "0")].join(" ");
+      }
+
+      function createLabel(groups, number, width) {
+        const codeText = formatCode(groups, number, width);
+        const codeGroups = codeText.split(" ");
+        const prefix = codeGroups.slice(0, -1).join(" ");
+        const suffix = codeGroups[codeGroups.length - 1];
+        const label = document.createElement("article");
+        label.className = "label";
+        const name = document.createElement("div");
+        name.className = "label-name";
+        name.append(document.createTextNode(`${prefix} `));
+        const numberText = document.createElement("span");
+        numberText.className = "label-number";
+        numberText.textContent = suffix;
+        name.append(numberText);
+        label.append(name, createQrCode(codeText));
+        return label;
+      }
+
+      function showError(message, input) {
+        preview.replaceChildren();
+        count.textContent = "Aucune étiquette";
+        status.dataset.error = "true";
+        status.textContent = message;
+        input.focus();
+        return false;
+      }
+
+      function updatePreview() {
+        const startCode = startCodeInput.value.trim().toUpperCase().replace(/\s+/g, " ");
+        const groups = startCode ? startCode.split(" ") : [];
+        const quantity = quantityInput.valueAsNumber;
+        const labelWidth = labelWidthInput.valueAsNumber;
+        const labelHeight = labelHeightInput.valueAsNumber;
+        const numberGroup = groups[groups.length - 1] || "";
+
+        if (groups.length < 2 || groups.some(group => !/^[A-Z0-9.-]+$/.test(group))) {
+          return showError("Saisissez un code complet par groupes séparés par des espaces, par exemple EE 01 01 01. Les groupes acceptent lettres, chiffres, tirets et points.", startCodeInput);
+        }
+        if (!/^\d{1,4}$/.test(numberGroup)) {
+          return showError("Le dernier groupe du code de départ doit contenir de 1 à 4 chiffres.", startCodeInput);
+        }
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1000) {
+          return showError("Saisissez un nombre entier d’étiquettes entre 1 et 1 000.", quantityInput);
+        }
+        if (!Number.isFinite(labelWidth) || labelWidth < 60 || labelWidth > printableWidth) {
+          return showError("Saisissez une largeur d’étiquette entre 60 et 178 mm.", labelWidthInput);
+        }
+        if (!Number.isFinite(labelHeight) || labelHeight < 12 || labelHeight > printableHeight) {
+          return showError("Saisissez une hauteur d’étiquette entre 12 et 247 mm.", labelHeightInput);
+        }
+
+        const startNumber = Number(numberGroup);
+        const endNumber = startNumber + quantity - 1;
+        if (endNumber > 9999) {
+          return showError("La série dépasse la capacité du dernier groupe (9 999). Réduisez la quantité ou choisissez un autre code de départ.", quantityInput);
+        }
+
+        const width = Math.max(2, numberGroup.length);
+        const sheetLayout = getSheetLayout(labelWidth, labelHeight);
+        const dimensions = applyLabelDimensions(labelWidth, labelHeight, sheetLayout);
+        const labels = [];
+        try {
+          for (let offset = 0; offset < quantity; offset += 1) {
+            labels.push(createLabel(groups, startNumber + offset, width));
+          }
+        } catch (error) {
+          const message = error instanceof Error
+            ? `La génération des QR codes a échoué : ${error.message}`
+            : "La génération des QR codes a échoué.";
+          return showError(message, startCodeInput);
+        }
+        const pages = [];
+        for (let offset = 0; offset < labels.length; offset += sheetLayout.capacity) {
+          const page = document.createElement("div");
+          page.className = "page-group";
+          const caption = document.createElement("p");
+          caption.className = "page-caption";
+          caption.textContent = `Feuille ${pages.length + 1} · ${formatCode(groups, startNumber + offset, width)} à ${formatCode(groups, Math.min(startNumber + offset + sheetLayout.capacity - 1, endNumber), width)}`;
+          const sheet = document.createElement("div");
+          sheet.className = "print-sheet";
+          sheet.append(...labels.slice(offset, offset + sheetLayout.capacity));
+          page.append(caption, sheet);
+          pages.push(page);
+        }
+
+        preview.replaceChildren(...pages);
+        fitLabelTypography(dimensions);
+        updateFormatSummary();
+        const total = labels.length;
+        count.textContent = `${total} ${total > 1 ? "étiquettes" : "étiquette"} · ${pages.length} ${pages.length > 1 ? "pages" : "page"} · capacité ${sheetLayout.capacity} / feuille`;
+        status.removeAttribute("data-error");
+        status.textContent = "Aperçu mis à jour. Vérifiez la taille réelle et le format A4 dans les options d’impression.";
+        return true;
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        updatePreview();
+      });
+
+      function currentDimensions() {
+        return activeDimensions;
+      }
+
+      labelWidthInput.addEventListener("input", updateFormatSummary);
+      labelHeightInput.addEventListener("input", updateFormatSummary);
+      window.addEventListener("resize", () => fitLabelTypography(currentDimensions()));
+      window.addEventListener("beforeprint", () => fitLabelTypography(currentDimensions(), true));
+      window.addEventListener("afterprint", () => fitLabelTypography(currentDimensions()));
+
+      document.getElementById("save-default-format").addEventListener("click", () => {
+        const width = labelWidthInput.valueAsNumber;
+        const height = labelHeightInput.valueAsNumber;
+        if (!isValidFormat(width, height)) {
+          const input = !Number.isFinite(width) || width < 60 || width > printableWidth ? labelWidthInput : labelHeightInput;
+          status.dataset.error = "true";
+          status.textContent = "Format non enregistré. Saisissez une largeur de 60 à 178 mm et une hauteur de 12 à 247 mm.";
+          input.focus();
+          return;
+        }
+
+        try {
+          localStorage.setItem(formatStorageKey, JSON.stringify({ width, height }));
+        } catch (error) {
+          status.dataset.error = "true";
+          status.textContent = `Le format par défaut n’a pas pu être enregistré : ${error instanceof Error ? error.message : "accès au stockage indisponible."}`;
+          return;
+        }
+
+        defaultFormat = { width, height, persisted: true };
+        storageWarning = "";
+        updateFormatSummary();
+        status.removeAttribute("data-error");
+        status.textContent = `Format par défaut enregistré : ${formatMillimetres(width)} × ${formatMillimetres(height)} mm. Il sera utilisé lors de vos prochaines visites.`;
+      });
+
+      document.getElementById("print-labels").addEventListener("click", async () => {
+        if (!updatePreview()) return;
+        try {
+          await Promise.all([...preview.querySelectorAll(".label-qr img")].map(image => image.decode()));
+          fitLabelTypography(currentDimensions(), true);
+          window.print();
+        } catch (error) {
+          status.dataset.error = "true";
+          status.textContent = error instanceof Error
+            ? `Les QR codes n’ont pas pu être préparés pour l’impression : ${error.message}`
+            : "Les QR codes n’ont pas pu être préparés pour l’impression.";
+        }
+      });
+
+      updateFormatSummary();
+      updatePreview();
+    })();
+  </script>
+</body>
+</html>

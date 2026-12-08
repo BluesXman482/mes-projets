@@ -93,12 +93,12 @@
 
     .fields {
       display: grid;
-      grid-template-columns: minmax(180px, 1fr) minmax(180px, 1.35fr) minmax(160px, .9fr);
+      grid-template-columns: minmax(160px, 1fr) minmax(160px, 1.2fr) minmax(150px, 1fr) minmax(150px, 1fr);
       gap: 12px;
     }
 
     label { display: block; font-size: .9rem; font-weight: 650; }
-    input {
+    input, select {
       width: 100%;
       min-height: 42px;
       margin-top: 6px;
@@ -111,7 +111,7 @@
       text-transform: uppercase;
     }
 
-    input:focus {
+    input:focus, select:focus {
       border-color: #654b99;
       outline: 3px solid rgb(101 75 153 / 17%);
     }
@@ -210,6 +210,7 @@
       color: #ffff00;
       text-align: right;
       text-overflow: ellipsis;
+      text-transform: uppercase;
       white-space: nowrap;
     }
 
@@ -317,9 +318,36 @@
       id: 1,
       main: "A",
       detail: "BON PLAN FNAC",
-      genre: "SOUL 60’S"
+      genre: "soul 60's",
+      customGenre: ""
     }];
     let nextId = 2;
+    const genres = [
+      "Pop-Rock",
+      "Variété française",
+      "Rock français",
+      "Indépendant",
+      "Hard-Heavy-Métal",
+      "Musique électronique",
+      "musiques de films",
+      "musiques du monde",
+      "musique classique",
+      "jazz",
+      "k-pop",
+      "soul 60's",
+      "80's Punk - Post Punk",
+      "60's - 70's",
+      "R'n'B - Funk - Disco",
+      "Country",
+      "Rock'n'Roll",
+      "Blues",
+      "Reggae",
+      "Amérique Latine",
+      "Salsa",
+      "Orient",
+      "Afrique",
+      "Europe"
+    ];
 
     const editorList = document.getElementById("editor-list");
     const previewList = document.getElementById("preview-list");
@@ -350,6 +378,26 @@
         onInput(uppercaseValue);
       });
       wrapper.append(input);
+      return wrapper;
+    }
+
+    function makeSelect(labelText, value, options, onChange) {
+      const wrapper = document.createElement("label");
+      wrapper.textContent = labelText;
+      const select = document.createElement("select");
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Sélectionner un genre";
+      select.append(placeholder);
+      options.forEach(option => {
+        const choice = document.createElement("option");
+        choice.value = option;
+        choice.textContent = option;
+        select.append(choice);
+      });
+      select.value = value;
+      select.addEventListener("change", () => onChange(select.value));
+      wrapper.append(select);
       return wrapper;
     }
 
@@ -400,8 +448,12 @@
             item.detail = value;
             renderPreview();
           }),
-          makeInput("Genre musical", item.genre, "Ex. SOUL 60’S", value => {
+          makeSelect("Genre musical", item.genre, genres, value => {
             item.genre = value;
+            renderPreview();
+          }),
+          makeInput("Genre libre (facultatif)", item.customGenre || "", "Ex. Garage rock", value => {
+            item.customGenre = value;
             renderPreview();
           })
         );
@@ -453,7 +505,7 @@
           detail.textContent = item.detail ? `> ${item.detail}` : "";
           const genre = document.createElement("div");
           genre.className = "label-genre";
-          genre.textContent = item.genre;
+          genre.textContent = item.customGenre || item.genre;
           bottom.append(detail, genre);
 
           label.append(main, bottom);
@@ -469,7 +521,7 @@
     }
 
     document.getElementById("add-label").addEventListener("click", () => {
-      labels.push({ id: nextId++, main: "", detail: "", genre: "" });
+      labels.push({ id: nextId++, main: "", detail: "", genre: "", customGenre: "" });
       render();
       const inputs = editorList.lastElementChild.querySelectorAll("input");
       inputs[0].focus();

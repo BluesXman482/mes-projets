@@ -416,36 +416,37 @@
 
     .label-preview-qr svg { display: block; width: 100%; height: 100%; }
 
-    .vinyl-project-visual {
+    .plaquettes-project-visual {
       background:
         radial-gradient(ellipse at 50% 48%, rgb(232 172 0 / 14%), transparent 58%),
         #f0efe9;
     }
 
-    .vinyl-project-stack {
+    .plaquettes-project-sheet {
       display: grid;
       width: min(88%, 470px);
-      gap: 9px;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      aspect-ratio: 297 / 210;
+      padding: 8px 18px;
+      background: #fff;
+      box-shadow: 0 10px 24px rgb(34 27 61 / 18%);
       transform: rotate(-2deg);
     }
 
-    .vinyl-project-label {
+    .plaquettes-project-label {
+      position: relative;
       display: grid;
-      height: 48px;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 30%) 24px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 35%);
       align-items: center;
       gap: 8px;
       padding: 0 11px;
-      border: 1px solid rgb(255 255 255 / 28%);
+      border-bottom: 1px solid #9bbb59;
       background: #2e2057;
-      box-shadow: 0 10px 24px rgb(34 27 61 / 18%);
       color: #fff;
     }
 
-    .vinyl-project-label:nth-child(2) { background: #ffc000; color: #231c08; }
-    .vinyl-project-label strong { overflow: hidden; font-family: Arial, sans-serif; font-size: 15px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
-    .vinyl-project-label span { overflow: hidden; font-family: Arial, sans-serif; font-size: 9px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
-    .vinyl-project-label img { width: auto; height: 36px; max-width: 20px; justify-self: end; object-fit: contain; }
+    .plaquettes-project-label strong { overflow: hidden; font-family: Arial, sans-serif; font-size: 15px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+    .plaquettes-project-label span { overflow: hidden; color: #ffff00; font-family: Arial, sans-serif; font-size: 9px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 
     .coming-section { padding: 52px 0 80px; }
 
@@ -698,31 +699,31 @@
 
         <article class="project-card">
           <div class="project-info">
-            <span class="project-status">Nouvel éditeur</span>
-            <h3>Palquettes Vinyles</h3>
-            <p class="project-description">Créez des repères pour vos vinyles, personnalisez leur visuel et retrouvez les séries enregistrées dans votre historique.</p>
+            <span class="project-status">Éditeur disponible</span>
+            <h3>Plaquettes LP</h3>
+            <p class="project-description">Composez des plaquettes pour réglettes de vinyles avec artiste, mention et genre, ajoutez un visuel et imprimez en A4 paysage.</p>
             <div class="project-meta" aria-label="Fonctionnalités">
-              <span>Édition à l’unité</span>
-              <span>Historique local</span>
-              <span>Impression A4</span>
+              <span>Visuel facultatif</span>
+              <span>7 par page</span>
+              <span>Impression A4 paysage</span>
             </div>
-            <a class="project-link" href="palquettes-vinyles/">
+            <a class="project-link" href="plaquettes-lp/">
               Ouvrir l’éditeur
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </a>
           </div>
-          <div class="project-visual vinyl-project-visual" aria-hidden="true">
-            <div class="vinyl-project-stack">
-              <div class="vinyl-project-label">
-                <strong>WALT DISNEY</strong><span>MUSIQUE DE FILMS</span><img src="palquettes-vinyles/assets/fnac-vinyle-mark.png" alt="">
+          <div class="project-visual plaquettes-project-visual" aria-hidden="true">
+            <div class="plaquettes-project-sheet">
+              <div class="plaquettes-project-label">
+                <strong>A</strong><span>SOUL 60’S</span>
               </div>
-              <div class="vinyl-project-label">
-                <strong>PARAMORE</strong><span>LABELS INDEPENDANTS</span><img src="palquettes-vinyles/assets/fnac-vinyle-mark.png" alt="">
+              <div class="plaquettes-project-label">
+                <strong>ARETHA FRANKLIN</strong><span>SOUL 60’S</span>
               </div>
-              <div class="vinyl-project-label">
-                <strong>HANS ZIMMER</strong><span>MUSIQUE DE FILMS</span><img src="palquettes-vinyles/assets/fnac-vinyle-mark.png" alt="">
+              <div class="plaquettes-project-label">
+                <strong>OTIS REDDING</strong><span>SOUL 60’S</span>
               </div>
             </div>
           </div>

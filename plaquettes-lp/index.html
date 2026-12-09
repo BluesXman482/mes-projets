@@ -315,6 +315,19 @@
   <input id="no-visual" type="checkbox" style="width:auto;min-height:auto;margin:0;">
   Étiquette vierge (masquer le visuel)
 </label>
+      <label for="overlay-opacity">
+  Intensité du voile violet :
+  <span id="opacity-value">66 %</span>
+</label>
+
+<input
+  type="range"
+  id="overlay-opacity"
+  min="0"
+  max="100"
+  value="66"
+  step="1"
+>
       <p id="visual-status" class="status" role="status" aria-live="polite"></p>
       <div id="editor-list" class="editor-list"></div>
       <div class="toolbar">
@@ -376,6 +389,8 @@ const genres = [
     const removeVisualButton = document.getElementById("remove-visual");
     const visualStatus = document.getElementById("visual-status");
     const noVisualCheckbox = document.getElementById("no-visual");
+    const overlayOpacity = document.getElementById("overlay-opacity");
+const opacityValue = document.getElementById("opacity-value");
     let promoVisualUrl = "";
     let visualRequest = 0;
 
@@ -523,8 +538,13 @@ const genres = [
    character => `\\${character}`
  );
 
- label.style.backgroundImage =
-   `linear-gradient(rgb(46 32 87 / 66%), rgb(46 32 87 / 66%)), url("${escapedUrl}")`;
+ const opacity = Number(overlayOpacity.value) / 100;
+
+label.style.backgroundImage =
+  `linear-gradient(
+    rgba(46, 32, 87, ${opacity}),
+    rgba(46, 32, 87, ${opacity})
+  ), url("${escapedUrl}")`;
 
  label.style.backgroundPosition = "center";
  label.style.backgroundSize = "cover";
@@ -636,6 +656,10 @@ const genres = [
       renderPreview();
     });
 noVisualCheckbox.addEventListener("change", renderPreview);
+    overlayOpacity.addEventListener("input", () => {
+  opacityValue.textContent = overlayOpacity.value + " %";
+  renderPreview();
+});
     render();
   </script>
 </body>

@@ -250,6 +250,35 @@
     }
 
     @media print {
+      /* REPÈRES DE DÉCOUPE POUR MASSICOT */
+
+.sheet {
+  position: relative;
+}
+
+/* Lignes horizontales entre les étiquettes */
+.label {
+  border-bottom: 0.25mm solid #000;
+}
+
+/* Lignes verticales gauche et droite */
+.sheet::before,
+.sheet::after {
+  content: "";
+  position: absolute;
+  top: 6mm;
+  bottom: 7mm;
+  width: 0;
+  border-left: 0.25mm solid #000;
+}
+
+.sheet::before {
+  left: 15mm;
+}
+
+.sheet::after {
+  right: 22mm;
+}
       html, body {
         width: 297mm;
         height: auto;
@@ -279,7 +308,7 @@
       }
 
       .label {
-        border-bottom: .25mm solid #9bbb59;
+        border-bottom: .25mm solid #000;
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
       }

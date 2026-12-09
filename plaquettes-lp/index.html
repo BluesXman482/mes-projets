@@ -514,10 +514,28 @@ const genres = [
 
           if (promoVisualUrl && !noVisualCheckbox.checked) {
 
-            const escapedUrl = promoVisualUrl.replace(/["\\\n\r]/g, character => `\\${character}`);
-            label.style.backgroundImage = `linear-gradient(rgb(46 32 87 / 66%), rgb(46 32 87 / 66%)), url("${escapedUrl}")`;
-            label.style.backgroundPosition = "center";
-            label.style.backgroundSize = "cover";
+ const escapedUrl = promoVisualUrl.replace(
+   /["\\\n\r]/g,
+   character => `\\${character}`
+ );
+
+ label.style.backgroundImage =
+   `linear-gradient(rgb(46 32 87 / 66%), rgb(46 32 87 / 66%)), url("${escapedUrl}")`;
+
+ label.style.backgroundPosition = "center";
+ label.style.backgroundSize = "cover";
+
+} else if (noVisualCheckbox.checked) {
+
+ label.style.backgroundImage = "none";
+ label.style.backgroundColor = "#ffffff";
+
+} else {
+
+ label.style.backgroundImage = "none";
+ label.style.backgroundColor = "#2e2057";
+
+}
           }
 
           const bottom = document.createElement("div");
@@ -528,6 +546,11 @@ const genres = [
           const genre = document.createElement("div");
           genre.className = "label-genre";
           genre.textContent = item.customGenre || item.genre;
+        if (noVisualCheckbox.checked) {
+ main.style.color = "#000000";
+ detail.style.color = "#000000";
+ genre.style.color = "#000000";
+}
           bottom.append(detail, genre);
 
           label.append(main, bottom);

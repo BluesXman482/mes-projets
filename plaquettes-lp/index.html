@@ -310,6 +310,11 @@
         <button id="remove-visual" class="secondary" type="button" hidden>Retirer le visuel</button>
       </div>
       <p class="hint">Le visuel est légèrement assombri pour préserver la lisibilité. À l’impression, activez les graphiques d’arrière-plan.</p>
+
+<label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+  <input id="no-visual" type="checkbox" style="width:auto;min-height:auto;margin:0;">
+  Étiquette vierge (masquer le visuel)
+</label>
       <p id="visual-status" class="status" role="status" aria-live="polite"></p>
       <div id="editor-list" class="editor-list"></div>
       <div class="toolbar">
@@ -370,6 +375,7 @@ const genres = [
     const visualInput = document.getElementById("promo-visual");
     const removeVisualButton = document.getElementById("remove-visual");
     const visualStatus = document.getElementById("visual-status");
+    const noVisualCheckbox = document.getElementById("no-visual");
     let promoVisualUrl = "";
     let visualRequest = 0;
 
@@ -506,7 +512,8 @@ const genres = [
           main.className = "label-main";
           main.textContent = item.main;
 
-          if (promoVisualUrl) {
+          if (promoVisualUrl && !noVisualCheckbox.checked) {
+
             const escapedUrl = promoVisualUrl.replace(/["\\\n\r]/g, character => `\\${character}`);
             label.style.backgroundImage = `linear-gradient(rgb(46 32 87 / 66%), rgb(46 32 87 / 66%)), url("${escapedUrl}")`;
             label.style.backgroundPosition = "center";
@@ -601,7 +608,7 @@ const genres = [
       visualStatus.classList.remove("error");
       renderPreview();
     });
-
+noVisualCheckbox.addEventListener("change", renderPreview);
     render();
   </script>
 </body>

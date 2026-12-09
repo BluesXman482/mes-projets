@@ -179,6 +179,9 @@
       opacity: .8;
       transform: skew(-7deg);
     }
+    .label.no-lisere::after {
+  display: none;
+}
 
     .label-main {
       position: absolute;
@@ -522,6 +525,9 @@ const opacityValue = document.getElementById("opacity-value");
         labels.slice(start, start + 7).forEach(item => {
           const label = document.createElement("article");
           label.className = "label";
+          if (promoVisualUrl || noVisualCheckbox.checked) {
+  label.classList.add("no-lisere");
+}
 
           if (noVisualCheckbox.checked) {
   label.style.backgroundColor = "#ffffff";

@@ -1,547 +1,615 @@
 <!doctype html>
 <html lang="fr">
 <head>
- <meta charset="utf-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
- <meta name="description" content="Composez et imprimez des plaquettes LP personnalisées pour réglettes de vinyles.">
- <title>Plaquettes LP — Éditeur de plaquettes vinyles</title>
- <style>
- :root {
- color-scheme: light;
- font-family: Helvetica, Arial, sans-serif;
- color: #24203a;
- background: #f4f2f8;
- font-synthesis: none;
- }
- * { box-sizing: border-box; }
- [hidden] { display: none !important; }
- body {
- min-width: 320px;
- min-height: 100vh;
- margin: 0;
- background-color: #f4f2f8;
- background-image: url("./IMG_0036.jpeg");
- background-position: center;
- background-size: cover;
- background-attachment: fixed;
- }
- .topbar {
- padding: 26px max(20px, calc((100% - 1120px) / 2));
- color: #fff;
- background: #302052;
- }
- .back-link {
- display: inline-block;
- margin-bottom: 12px;
- color: #e3dcf1;
- font-weight: 650;
- text-decoration: none;
- }
- .back-link:hover { text-decoration: underline; }
- .back-link:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
- h1 { margin: 0; font-size: clamp(1.55rem, 4vw, 2.2rem); }
- .topbar p { margin: 7px 0 0; color: #e3dcf1; }
- main {
- width: min(100% - 32px, 1120px);
- margin: 26px auto 48px;
- }
- .card {
- margin-bottom: 20px;
- padding: 22px;
- border: 1px solid #e0dbea;
- border-radius: 14px;
- background: #fff;
- box-shadow: 0 5px 18px rgb(48 32 82 / 6%);
- }
- h2 { margin: 0 0 8px; font-size: 1.2rem; }
- .hint { margin: 0 0 16px; color: #625b70; line-height: 1.5; }
- button {
- min-height: 42px;
- padding: 9px 15px;
- border: 0;
- border-radius: 8px;
- color: #fff;
- background: #493477;
- font: inherit;
- font-weight: 650;
- cursor: pointer;
- }
- button:hover { background: #35235d; }
- button.secondary { color: #392660; background: #eee9f6; }
- button.secondary:hover { background: #e0d7ef; }
- button.danger { color: #8c2c37; background: #f9e9eb; }
- button.danger:hover { background: #f1d5d9; }
- .editor-list { display: grid; gap: 12px; }
- .editor-item {
- padding: 16px;
- border: 1px solid #e5e0ec;
- border-radius: 10px;
- background: #fcfbfd;
- }
- .item-heading, .item-actions, .toolbar {
- display: flex;
- flex-wrap: wrap;
- align-items: center;
- gap: 10px;
- }
- .item-heading { justify-content: space-between; margin-bottom: 12px; }
- .item-heading h3 { margin: 0; font-size: 1rem; }
- .item-actions button { min-height: 36px; padding: 6px 11px; font-size: .9rem; }
- .fields {
- display: grid;
- grid-template-columns: minmax(160px, 1fr) minmax(160px, 1.2fr) minmax(150px, 1fr) minmax(150px, 1fr);
- gap: 12px;
- }
- label { display: block; font-size: .9rem; font-weight: 650; }
- input, select {
- width: 100%;
- min-height: 42px;
- margin-top: 6px;
- padding: 9px 11px;
- border: 1px solid #c9c1d5;
- border-radius: 7px;
- color: inherit;
- background: #fff;
- font: inherit;
- text-transform: uppercase;
- }
- input:focus, select:focus {
- border-color: #654b99;
- outline: 3px solid rgb(101 75 153 / 17%);
- }
- .toolbar { margin-top: 16px; }
- .status { min-height: 1.4em; margin: 12px 0 0; color: #625b70; }
- .status:empty { display: none; }
- .status.error { color: #a32e2e; }
- .preview-title { margin: 0 0 14px; }
- .preview-list { display: grid; justify-items: center; gap: 20px; }
- .visual-controls {
- display: flex;
- flex-wrap: wrap;
- align-items: end;
- gap: 12px;
- margin-bottom: 18px;
- }
- .visual-controls label { flex: 1 1 300px; }
- input[type="file"] { padding: 7px; text-transform: none; }
- .sheet {
- display: grid;
- grid-template-rows: repeat(7, minmax(0, 1fr));
- width: min(100%, 1050px);
- aspect-ratio: 297 / 210;
- padding: 2% 7.4% 2.35% 5.05%;
- background: #fff;
- box-shadow: 0 4px 18px rgb(32 24 48 / 14%);
- }
- .label {
- position: relative;
- display: block;
- min-height: 0;
- overflow: hidden;
- border-bottom: 1px solid #9bbb59;
- color: #fff;
- background-color: #2e2057;
- isolation: isolate;
- }
- .label::after {
- position: absolute;
- z-index: -1;
- top: 0;
- right: 3%;
- width: 5.5%;
- height: 100%;
- background-image: radial-gradient(#bd9d29 1px, transparent 1.2px);
- background-position: 0 0;
- background-size: 5px 5px;
- content: "";
- opacity: .8;
- transform: skew(-7deg);
- }
- .label-main {
- position: absolute;
- top: 12.2%;
- left: 1.1%;
- overflow: hidden;
- font-size: clamp(1rem, 4.5vw, 2.65rem);
- font-weight: 400;
- line-height: 1;
- text-overflow: ellipsis;
- white-space: nowrap;
- }
- .label-bottom {
- position: absolute;
- top: 68.2%;
- right: 4.4%;
- left: 1.1%;
- display: flex;
- min-width: 0;
- align-items: center;
- justify-content: space-between;
- gap: 12px;
- font-size: clamp(.55rem, 1.7vw, 1.25rem);
- font-weight: 400;
- line-height: 1.1;
- }
- .label-detail {
- min-width: 0;
- overflow: hidden;
- text-overflow: ellipsis;
- white-space: nowrap;
- }
- .label-genre {
- flex: 0 0 auto;
- max-width: 45%;
- overflow: hidden;
- color: #ffff00;
- text-align: right;
- text-overflow: ellipsis;
- text-transform: uppercase;
- white-space: nowrap;
- }
- .empty-preview {
- width: 100%;
- padding: 20px;
- color: #625b70;
- text-align: center;
- background: #fff;
- }
- @media (max-width: 700px) {
- .fields { grid-template-columns: 1fr; }
- .card { padding: 17px; }
- .toolbar button { flex: 1 1 100%; }
- .label { padding-right: 3.5%; }
- .label::after { background-size: 3px 3px; }
- }
- @page {
- size: A4 landscape;
- margin: 0;
- }
- @media print {
- html, body {
- width: 297mm;
- height: auto;
- min-width: 0;
- margin: 0;
- background: #fff;
- }
- .topbar, .editor, .preview-title, .empty-preview { display: none !important; }
- main { width: 100%; margin: 0; }
- .preview { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
- .preview-list { display: block; }
- .sheet {
- width: 297mm;
- height: 210mm;
- padding: 6mm 22mm 7mm 15mm;
- aspect-ratio: auto;
- box-shadow: none;
- break-after: page;
- page-break-after: always;
- }
- .sheet:last-child {
- break-after: auto;
- page-break-after: auto;
- }
- .label {
- border-bottom: .25mm solid #9bbb59;
- print-color-adjust: exact;
- -webkit-print-color-adjust: exact;
- }
- .label-main { font-size: 36pt; }
- .label-bottom { gap: 4mm; font-size: 15.96pt; }
- .label::after {
- right: 3%;
- background-size: 1.3mm 1.3mm;
- print-color-adjust: exact;
- -webkit-print-color-adjust: exact;
- }
- }
- </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Composez et imprimez des plaquettes LP personnalisées pour réglettes de vinyles.">
+  <title>Plaquettes LP — Éditeur de plaquettes vinyles</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Helvetica, Arial, sans-serif;
+      color: #24203a;
+      background: #f4f2f8;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background-color: #f4f2f8;
+      background-image: url("./IMG_0036.jpeg");
+      background-position: center;
+      background-size: cover;
+      background-attachment: fixed;
+    }
+
+    .topbar {
+      padding: 26px max(20px, calc((100% - 1120px) / 2));
+      color: #fff;
+      background: #302052;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 12px;
+      color: #e3dcf1;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .back-link:hover { text-decoration: underline; }
+    .back-link:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+    h1 { margin: 0; font-size: clamp(1.55rem, 4vw, 2.2rem); }
+    .topbar p { margin: 7px 0 0; color: #e3dcf1; }
+
+    main {
+      width: min(100% - 32px, 1120px);
+      margin: 26px auto 48px;
+    }
+
+    .card {
+      margin-bottom: 20px;
+      padding: 22px;
+      border: 1px solid #e0dbea;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 5px 18px rgb(48 32 82 / 6%);
+    }
+
+    h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    .hint { margin: 0 0 16px; color: #625b70; line-height: 1.5; }
+
+    button {
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 0;
+      border-radius: 8px;
+      color: #fff;
+      background: #493477;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    button:hover { background: #35235d; }
+    button.secondary { color: #392660; background: #eee9f6; }
+    button.secondary:hover { background: #e0d7ef; }
+    button.danger { color: #8c2c37; background: #f9e9eb; }
+    button.danger:hover { background: #f1d5d9; }
+
+    .editor-list { display: grid; gap: 12px; }
+    .editor-item {
+      padding: 16px;
+      border: 1px solid #e5e0ec;
+      border-radius: 10px;
+      background: #fcfbfd;
+    }
+
+    .item-heading, .item-actions, .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-heading { justify-content: space-between; margin-bottom: 12px; }
+    .item-heading h3 { margin: 0; font-size: 1rem; }
+    .item-actions button { min-height: 36px; padding: 6px 11px; font-size: .9rem; }
+
+    .fields {
+      display: grid;
+      grid-template-columns: minmax(160px, 1fr) minmax(160px, 1.2fr) minmax(150px, 1fr) minmax(150px, 1fr);
+      gap: 12px;
+    }
+
+    label { display: block; font-size: .9rem; font-weight: 650; }
+    input, select {
+      width: 100%;
+      min-height: 42px;
+      margin-top: 6px;
+      padding: 9px 11px;
+      border: 1px solid #c9c1d5;
+      border-radius: 7px;
+      color: inherit;
+      background: #fff;
+      font: inherit;
+      text-transform: uppercase;
+    }
+
+    input:focus, select:focus {
+      border-color: #654b99;
+      outline: 3px solid rgb(101 75 153 / 17%);
+    }
+
+    .toolbar { margin-top: 16px; }
+    .status { min-height: 1.4em; margin: 12px 0 0; color: #625b70; }
+    .status:empty { display: none; }
+    .status.error { color: #a32e2e; }
+    .preview-title { margin: 0 0 14px; }
+    .preview-list { display: grid; justify-items: center; gap: 20px; }
+    .visual-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .visual-controls label { flex: 1 1 300px; }
+    input[type="file"] { padding: 7px; text-transform: none; }
+
+    .sheet {
+      display: grid;
+      grid-template-rows: repeat(7, minmax(0, 1fr));
+      width: min(100%, 1050px);
+      aspect-ratio: 297 / 210;
+      padding: 2% 7.4% 2.35% 5.05%;
+      background: #fff;
+      box-shadow: 0 4px 18px rgb(32 24 48 / 14%);
+    }
+
+    .label {
+      position: relative;
+      display: block;
+      min-height: 0;
+      overflow: hidden;
+      border-bottom: 1px solid #9bbb59;
+      color: #fff;
+      background-color: #2e2057;
+      isolation: isolate;
+    }
+
+    .label::after {
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      right: 3%;
+      width: 5.5%;
+      height: 100%;
+      background-image: radial-gradient(#bd9d29 1px, transparent 1.2px);
+      background-position: 0 0;
+      background-size: 5px 5px;
+      content: "";
+      opacity: .8;
+      transform: skew(-7deg);
+    }
+
+    .label-main {
+      position: absolute;
+      top: 12.2%;
+      left: 1.1%;
+      overflow: hidden;
+      font-size: clamp(1rem, 4.5vw, 2.65rem);
+      font-weight: 400;
+      line-height: 1;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .label-bottom {
+      position: absolute;
+      top: 68.2%;
+      right: 4.4%;
+      left: 1.1%;
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: clamp(.55rem, 1.7vw, 1.25rem);
+      font-weight: 400;
+      line-height: 1.1;
+    }
+
+    .label-detail {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .label-genre {
+      flex: 0 0 auto;
+      max-width: 45%;
+      overflow: hidden;
+      color: #ffff00;
+      text-align: right;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .empty-preview {
+      width: 100%;
+      padding: 20px;
+      color: #625b70;
+      text-align: center;
+      background: #fff;
+    }
+
+    @media (max-width: 700px) {
+      .fields { grid-template-columns: 1fr; }
+      .card { padding: 17px; }
+      .toolbar button { flex: 1 1 100%; }
+      .label { padding-right: 3.5%; }
+      .label::after { background-size: 3px 3px; }
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 297mm;
+        height: auto;
+        min-width: 0;
+        margin: 0;
+        background: #fff;
+      }
+
+      .topbar, .editor, .preview-title, .empty-preview { display: none !important; }
+      main { width: 100%; margin: 0; }
+      .preview { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+      .preview-list { display: block; }
+
+      .sheet {
+        width: 297mm;
+        height: 210mm;
+        padding: 6mm 22mm 7mm 15mm;
+        aspect-ratio: auto;
+        box-shadow: none;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .sheet:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+
+      .label {
+        border-bottom: .25mm solid #9bbb59;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .label-main { font-size: 36pt; }
+      .label-bottom { gap: 4mm; font-size: 15.96pt; }
+      .label::after {
+        right: 3%;
+        background-size: 1.3mm 1.3mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
 </head>
 <body>
- <header class="topbar">
- ← Retour à Mes projets
- <h1>Plaquettes LP</h1>
- <p>Composez vos bandeaux, puis imprimez-les au format A4 paysage comme sur le modèle.</p>
- </header>
- <main>
- <section class="card editor" aria-labelledby="editor-heading">
- <h2 id="editor-heading">Vos étiquettes</h2>
- <p class="hint">Saisissez une lettre ou un nom d’artiste, une mention facultative et le genre musical. La maquette reprend Helvetica et les positions du PDF : 7 étiquettes par page.</p>
- <div class="visual-controls">
- <label for="promo-visual">Visuel commercial (facultatif, en fond de toutes les étiquettes)
- <input id="promo-visual" type="file" accept="image/jpeg,image/png,image/webp">
- </label>
- <button id="remove-visual" class="secondary" type="button" hidden>Retirer le visuel</button>
- </div>
- <p class="hint">Le visuel est légèrement assombri pour préserver la lisibilité. À l’impression, activez les graphiques d’arrière-plan.</p>
+  <header class="topbar">
+    <a class="back-link" href="../">← Retour à Mes projets</a>
+    <h1>Plaquettes LP</h1>
+    <p>Composez vos bandeaux, puis imprimez-les au format A4 paysage comme sur le modèle.</p>
+  </header>
+
+  <main>
+    <section class="card editor" aria-labelledby="editor-heading">
+      <h2 id="editor-heading">Vos étiquettes</h2>
+      <p class="hint">Saisissez une lettre ou un nom d’artiste, une mention facultative et le genre musical. La maquette reprend Helvetica et les positions du PDF : 7 étiquettes par page.</p>
+      <div class="visual-controls">
+        <label for="promo-visual">Visuel commercial (facultatif, en fond de toutes les étiquettes)
+          <input id="promo-visual" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <button id="remove-visual" class="secondary" type="button" hidden>Retirer le visuel</button>
+      </div>
+      <p class="hint">Le visuel est légèrement assombri pour préserver la lisibilité. À l’impression, activez les graphiques d’arrière-plan.</p>
+
 <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
- <input id="no-visual" type="checkbox" style="width:auto;min-height:auto;margin:0;">
- Étiquette vierge (masquer le visuel)
+  <input id="no-visual" type="checkbox" style="width:auto;min-height:auto;margin:0;">
+  Étiquette vierge (masquer le visuel)
 </label>
- <p id="visual-status" class="status" role="status" aria-live="polite"></p>
- <div id="editor-list" class="editor-list"></div>
- <div class="toolbar">
- <button id="add-label" type="button">Ajouter une étiquette</button>
- <button id="print-labels" class="secondary" type="button">Imprimer / enregistrer en PDF</button>
- </div>
- <p id="status" class="status" role="status" aria-live="polite"></p>
- </section>
- <section class="card preview" aria-labelledby="preview-heading">
- <h2 id="preview-heading" class="preview-title">Aperçu imprimable</h2>
- <div id="preview-list" class="preview-list"></div>
- </section>
- </main>
- <script>
- const labels = [{
- id: 1,
- main: "A",
- detail: "BON PLAN FNAC",
- genre: "Soul 60's",
- customGenre: ""
- }];
- let nextId = 2;
+      <p id="visual-status" class="status" role="status" aria-live="polite"></p>
+      <div id="editor-list" class="editor-list"></div>
+      <div class="toolbar">
+        <button id="add-label" type="button">Ajouter une étiquette</button>
+        <button id="print-labels" class="secondary" type="button">Imprimer / enregistrer en PDF</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card preview" aria-labelledby="preview-heading">
+      <h2 id="preview-heading" class="preview-title">Aperçu imprimable</h2>
+      <div id="preview-list" class="preview-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const labels = [{
+      id: 1,
+      main: "A",
+      detail: "BON PLAN FNAC",
+      genre: "Soul 60's",
+      customGenre: ""
+    }];
+    let nextId = 2;
 const genres = [
- "60's - 70's",
- "80's Punk - Post Punk",
- "Afrique",
- "Amérique Latine",
- "Blues",
- "Brésil",
- "Country",
- "Europe",
- "Hard-Heavy-Métal",
- "Indépendant",
- "Jazz",
- "K-Pop",
- "Musique classique",
- "Musique électronique",
- "Musiques de films",
- "Musiques du monde",
- "Orient",
- "Pop-Rock",
- "R'n'B - Funk - Disco",
- "Rap français",
- "Rap US",
- "Reggae",
- "Rock français",
- "Rock'n'Roll",
- "Salsa",
- "Soul 60's",
- "Variété française"
+  "60's - 70's",
+  "80's Punk - Post Punk",
+  "Afrique",
+  "Amérique Latine",
+  "Blues",
+  "Brésil",
+  "Country",
+  "Europe",
+  "Hard-Heavy-Métal",
+  "Indépendant",
+  "Jazz",
+  "K-Pop",
+  "Musique classique",
+  "Musique électronique",
+  "Musiques de films",
+  "Musiques du monde",
+  "Orient",
+  "Pop-Rock",
+  "R'n'B - Funk - Disco",
+  "Rap français",
+  "Rap US",
+  "Reggae",
+  "Rock français",
+  "Rock'n'Roll",
+  "Salsa",
+  "Soul 60's",
+  "Variété française"
 ];
- const editorList = document.getElementById("editor-list");
- const previewList = document.getElementById("preview-list");
- const status = document.getElementById("status");
- const visualInput = document.getElementById("promo-visual");
- const removeVisualButton = document.getElementById("remove-visual");
- const visualStatus = document.getElementById("visual-status");
- const noVisualCheckbox = document.getElementById("no-visual");
- let promoVisualUrl = "";
- let visualRequest = 0;
- function makeInput(labelText, value, placeholder, onInput) {
- const wrapper = document.createElement("label");
- wrapper.textContent = labelText;
- const input = document.createElement("input");
- input.type = "text";
- input.value = value;
- input.placeholder = placeholder;
- input.addEventListener("input", () => {
- const start = input.selectionStart ?? input.value.length;
- const end = input.selectionEnd ?? start;
- const uppercaseValue = input.value.toLocaleUpperCase("fr-FR");
- if (input.value !== uppercaseValue) {
- const uppercaseStart = input.value.slice(0, start).toLocaleUpperCase("fr-FR").length;
- const uppercaseEnd = input.value.slice(0, end).toLocaleUpperCase("fr-FR").length;
- input.value = uppercaseValue;
- input.setSelectionRange(uppercaseStart, uppercaseEnd);
- }
- onInput(uppercaseValue);
- });
- wrapper.append(input);
- return wrapper;
- }
- function makeSelect(labelText, value, options, onChange) {
- const wrapper = document.createElement("label");
- wrapper.textContent = labelText;
- const select = document.createElement("select");
- const placeholder = document.createElement("option");
- placeholder.value = "";
- placeholder.textContent = "Sélectionner un genre";
- select.append(placeholder);
- options.forEach(option => {
- const choice = document.createElement("option");
- choice.value = option;
- choice.textContent = option;
- select.append(choice);
- });
- select.value = value;
- select.addEventListener("change", () => onChange(select.value));
- wrapper.append(select);
- return wrapper;
- }
- function makeButton(text, className, action, label) {
- const button = document.createElement("button");
- button.type = "button";
- button.className = className;
- button.textContent = text;
- button.setAttribute("aria-label", label);
- button.addEventListener("click", action);
- return button;
- }
- function renderEditor() {
- editorList.replaceChildren();
- labels.forEach((item, index) => {
- const card = document.createElement("section");
- card.className = "editor-item";
- card.setAttribute("aria-label", \Étiquette ${index + 1});
- const heading = document.createElement("div");
- heading.className = "item-heading";
- const title = document.createElement("h3");
- title.textContent = \Étiquette ${index + 1}\;
- const actions = document.createElement("div");
- actions.className = "item-actions";
- actions.append(
- makeButton("Dupliquer", "secondary", () => {
- labels.splice(index + 1, 0, { ...item, id: nextId++ });
- render();
- }, \Dupliquer l’étiquette ${index + 1}),
- makeButton("Supprimer", "danger", () => {
- labels.splice(index, 1);
- render();
- }, \Supprimer l’étiquette ${index + 1})
- );
- heading.append(title, actions);
- const fields = document.createElement("div");
- fields.className = "fields";
- fields.append(
- makeInput("Lettre ou nom d’artiste", item.main, "Ex. A ou Aretha Franklin", value => {
- item.main = value;
- renderPreview();
- }),
- makeInput("Mention (facultative)", item.detail, "Ex. BON PLAN FNAC", value => {
- item.detail = value;
- renderPreview();
- }),
- makeSelect("Genre musical", item.genre, genres, value => {
- item.genre = value;
- renderPreview();
- }),
- makeInput("Genre libre (facultatif)", item.customGenre || "", "Ex. Garage rock", value => {
- item.customGenre = value;
- renderPreview();
- })
- );
- card.append(heading, fields);
- editorList.append(card);
- });
- status.textContent = labels.length
- ? \${labels.length} étiquette${labels.length > 1 ? "s" : ""} — ${Math.ceil(labels.length / 7)} page${Math.ceil(labels.length / 7) > 1 ? "s" : ""} à imprimer.\
- : "Aucune étiquette. Ajoutez-en une pour commencer.";
- renderPreview();
- }
- function renderPreview() {
- previewList.replaceChildren();
- if (!labels.length) {
- const empty = document.createElement("div");
- empty.className = "empty-preview";
- empty.textContent = "L’aperçu apparaîtra ici après l’ajout d’une étiquette.";
- previewList.append(empty);
- return;
- }
- for (let start = 0; start < labels.length; start += 7) {
- const sheet = document.createElement("div");
- sheet.className = "sheet";
- labels.slice(start, start + 7).forEach(item => {
- const label = document.createElement("article");
- label.className = "label";
- const main = document.createElement("div");
- main.className = "label-main";
- main.textContent = item.main;
- if (promoVisualUrl && !noVisualCheckbox.checked) {
- const escapedUrl = promoVisualUrl.replace(/["\\\n\r]/g, character => \\\${character});
- label.style.backgroundImage = \linear-gradient(rgb(46 32 87 / 66%), rgb(46 32 87 / 66%)), url("${escapedUrl}")\;
- label.style.backgroundPosition = "center";
- label.style.backgroundSize = "cover";
- }
- const bottom = document.createElement("div");
- bottom.className = "label-bottom";
- const detail = document.createElement("div");
- detail.className = "label-detail";
- detail.textContent = item.detail ? > ${item.detail}\ : "";
- const genre = document.createElement("div");
- genre.className = "label-genre";
- genre.textContent = item.customGenre || item.genre;
- bottom.append(detail, genre);
- label.append(main, bottom);
- sheet.append(label);
- });
- previewList.append(sheet);
- }
- }
- function render() {
- renderEditor();
- }
- document.getElementById("add-label").addEventListener("click", () => {
- labels.push({ id: nextId++, main: "", detail: "", genre: "", customGenre: "" });
- render();
- const inputs = editorList.lastElementChild.querySelectorAll("input");
- inputs[0].focus();
- });
- document.getElementById("print-labels").addEventListener("click", () => {
- if (!labels.length) {
- status.textContent = "Ajoutez au moins une étiquette avant l’impression.";
- return;
- }
- window.print();
- });
- visualInput.addEventListener("change", () => {
- const file = visualInput.files && visualInput.files[0];
- if (!file) return;
- const supportedTypes = ["image/jpeg", "image/png", "image/webp"];
- if (!supportedTypes.includes(file.type)) {
- visualInput.value = "";
- visualStatus.textContent = "Format non pris en charge. Choisissez une image JPG, PNG ou WEBP.";
- visualStatus.classList.add("error");
- return;
- }
- const request = ++visualRequest;
- const nextUrl = URL.createObjectURL(file);
- const image = new Image();
- visualStatus.textContent = "Chargement du visuel…";
- visualStatus.classList.remove("error");
- image.onload = () => {
- if (request !== visualRequest) {
- URL.revokeObjectURL(nextUrl);
- return;
- }
- if (promoVisualUrl) URL.revokeObjectURL(promoVisualUrl);
- promoVisualUrl = nextUrl;
- removeVisualButton.hidden = false;
- visualStatus.textContent = \Visuel appliqué à toutes les étiquettes : ${file.name}\;
- renderPreview();
- };
- image.onerror = () => {
- URL.revokeObjectURL(nextUrl);
- if (request !== visualRequest) return;
- visualInput.value = "";
- visualStatus.textContent = "Impossible de lire cette image. Choisissez un autre fichier.";
- visualStatus.classList.add("error");
- };
- image.src = nextUrl;
- });
- removeVisualButton.addEventListener("click", () => {
- visualRequest++;
- if (promoVisualUrl) URL.revokeObjectURL(promoVisualUrl);
- promoVisualUrl = "";
- visualInput.value = "";
- removeVisualButton.hidden = true;
- visualStatus.textContent = "Visuel retiré.";
- visualStatus.classList.remove("error");
- renderPreview();
- });
+
+    const editorList = document.getElementById("editor-list");
+    const previewList = document.getElementById("preview-list");
+    const status = document.getElementById("status");
+    const visualInput = document.getElementById("promo-visual");
+    const removeVisualButton = document.getElementById("remove-visual");
+    const visualStatus = document.getElementById("visual-status");
+    const noVisualCheckbox = document.getElementById("no-visual");
+    let promoVisualUrl = "";
+    let visualRequest = 0;
+
+    function makeInput(labelText, value, placeholder, onInput) {
+      const wrapper = document.createElement("label");
+      wrapper.textContent = labelText;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.value = value;
+      input.placeholder = placeholder;
+      input.addEventListener("input", () => {
+        const start = input.selectionStart ?? input.value.length;
+        const end = input.selectionEnd ?? start;
+        const uppercaseValue = input.value.toLocaleUpperCase("fr-FR");
+        if (input.value !== uppercaseValue) {
+          const uppercaseStart = input.value.slice(0, start).toLocaleUpperCase("fr-FR").length;
+          const uppercaseEnd = input.value.slice(0, end).toLocaleUpperCase("fr-FR").length;
+          input.value = uppercaseValue;
+          input.setSelectionRange(uppercaseStart, uppercaseEnd);
+        }
+        onInput(uppercaseValue);
+      });
+      wrapper.append(input);
+      return wrapper;
+    }
+
+    function makeSelect(labelText, value, options, onChange) {
+      const wrapper = document.createElement("label");
+      wrapper.textContent = labelText;
+      const select = document.createElement("select");
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Sélectionner un genre";
+      select.append(placeholder);
+      options.forEach(option => {
+        const choice = document.createElement("option");
+        choice.value = option;
+        choice.textContent = option;
+        select.append(choice);
+      });
+      select.value = value;
+      select.addEventListener("change", () => onChange(select.value));
+      wrapper.append(select);
+      return wrapper;
+    }
+
+    function makeButton(text, className, action, label) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = text;
+      button.setAttribute("aria-label", label);
+      button.addEventListener("click", action);
+      return button;
+    }
+
+    function renderEditor() {
+      editorList.replaceChildren();
+
+      labels.forEach((item, index) => {
+        const card = document.createElement("section");
+        card.className = "editor-item";
+        card.setAttribute("aria-label", `Étiquette ${index + 1}`);
+
+        const heading = document.createElement("div");
+        heading.className = "item-heading";
+        const title = document.createElement("h3");
+        title.textContent = `Étiquette ${index + 1}`;
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+        actions.append(
+          makeButton("Dupliquer", "secondary", () => {
+            labels.splice(index + 1, 0, { ...item, id: nextId++ });
+            render();
+          }, `Dupliquer l’étiquette ${index + 1}`),
+          makeButton("Supprimer", "danger", () => {
+            labels.splice(index, 1);
+            render();
+          }, `Supprimer l’étiquette ${index + 1}`)
+        );
+        heading.append(title, actions);
+
+        const fields = document.createElement("div");
+        fields.className = "fields";
+        fields.append(
+          makeInput("Lettre ou nom d’artiste", item.main, "Ex. A ou Aretha Franklin", value => {
+            item.main = value;
+            renderPreview();
+          }),
+          makeInput("Mention (facultative)", item.detail, "Ex. BON PLAN FNAC", value => {
+            item.detail = value;
+            renderPreview();
+          }),
+          makeSelect("Genre musical", item.genre, genres, value => {
+            item.genre = value;
+            renderPreview();
+          }),
+          makeInput("Genre libre (facultatif)", item.customGenre || "", "Ex. Garage rock", value => {
+            item.customGenre = value;
+            renderPreview();
+          })
+        );
+
+        card.append(heading, fields);
+        editorList.append(card);
+      });
+
+      status.textContent = labels.length
+        ? `${labels.length} étiquette${labels.length > 1 ? "s" : ""} — ${Math.ceil(labels.length / 7)} page${Math.ceil(labels.length / 7) > 1 ? "s" : ""} à imprimer.`
+        : "Aucune étiquette. Ajoutez-en une pour commencer.";
+
+      renderPreview();
+    }
+
+    function renderPreview() {
+      previewList.replaceChildren();
+      if (!labels.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-preview";
+        empty.textContent = "L’aperçu apparaîtra ici après l’ajout d’une étiquette.";
+        previewList.append(empty);
+        return;
+      }
+
+      for (let start = 0; start < labels.length; start += 7) {
+        const sheet = document.createElement("div");
+        sheet.className = "sheet";
+
+        labels.slice(start, start + 7).forEach(item => {
+          const label = document.createElement("article");
+          label.className = "label";
+
+          const main = document.createElement("div");
+          main.className = "label-main";
+          main.textContent = item.main;
+
+          if (promoVisualUrl && !noVisualCheckbox.checked) {
+
+            const escapedUrl = promoVisualUrl.replace(/["\\\n\r]/g, character => `\\${character}`);
+            label.style.backgroundImage = `linear-gradient(rgb(46 32 87 / 66%), rgb(46 32 87 / 66%)), url("${escapedUrl}")`;
+            label.style.backgroundPosition = "center";
+            label.style.backgroundSize = "cover";
+          }
+
+          const bottom = document.createElement("div");
+          bottom.className = "label-bottom";
+          const detail = document.createElement("div");
+          detail.className = "label-detail";
+          detail.textContent = item.detail ? `> ${item.detail}` : "";
+          const genre = document.createElement("div");
+          genre.className = "label-genre";
+          genre.textContent = item.customGenre || item.genre;
+          bottom.append(detail, genre);
+
+          label.append(main, bottom);
+          sheet.append(label);
+        });
+
+        previewList.append(sheet);
+      }
+    }
+
+    function render() {
+      renderEditor();
+    }
+
+    document.getElementById("add-label").addEventListener("click", () => {
+      labels.push({ id: nextId++, main: "", detail: "", genre: "", customGenre: "" });
+      render();
+      const inputs = editorList.lastElementChild.querySelectorAll("input");
+      inputs[0].focus();
+    });
+
+    document.getElementById("print-labels").addEventListener("click", () => {
+      if (!labels.length) {
+        status.textContent = "Ajoutez au moins une étiquette avant l’impression.";
+        return;
+      }
+      window.print();
+    });
+
+    visualInput.addEventListener("change", () => {
+      const file = visualInput.files && visualInput.files[0];
+      if (!file) return;
+
+      const supportedTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (!supportedTypes.includes(file.type)) {
+        visualInput.value = "";
+        visualStatus.textContent = "Format non pris en charge. Choisissez une image JPG, PNG ou WEBP.";
+        visualStatus.classList.add("error");
+        return;
+      }
+
+      const request = ++visualRequest;
+      const nextUrl = URL.createObjectURL(file);
+      const image = new Image();
+      visualStatus.textContent = "Chargement du visuel…";
+      visualStatus.classList.remove("error");
+
+      image.onload = () => {
+        if (request !== visualRequest) {
+          URL.revokeObjectURL(nextUrl);
+          return;
+        }
+        if (promoVisualUrl) URL.revokeObjectURL(promoVisualUrl);
+        promoVisualUrl = nextUrl;
+        removeVisualButton.hidden = false;
+        visualStatus.textContent = `Visuel appliqué à toutes les étiquettes : ${file.name}`;
+        renderPreview();
+      };
+
+      image.onerror = () => {
+        URL.revokeObjectURL(nextUrl);
+        if (request !== visualRequest) return;
+        visualInput.value = "";
+        visualStatus.textContent = "Impossible de lire cette image. Choisissez un autre fichier.";
+        visualStatus.classList.add("error");
+      };
+
+      image.src = nextUrl;
+    });
+
+    removeVisualButton.addEventListener("click", () => {
+      visualRequest++;
+      if (promoVisualUrl) URL.revokeObjectURL(promoVisualUrl);
+      promoVisualUrl = "";
+      visualInput.value = "";
+      removeVisualButton.hidden = true;
+      visualStatus.textContent = "Visuel retiré.";
+      visualStatus.classList.remove("error");
+      renderPreview();
+    });
 noVisualCheckbox.addEventListener("change", renderPreview);
- render();
- </script>
+    render();
+  </script>
 </body>
 </html>
-

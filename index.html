@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f2">
@@ -448,7 +448,53 @@
     .plaquettes-project-label strong { overflow: hidden; font-family: Arial, sans-serif; font-size: 15px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
     .plaquettes-project-label span { overflow: hidden; color: #ffff00; font-family: Arial, sans-serif; font-size: 9px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 
-    .coming-section { padding: 52px 0 80px; }
+   
+ /* Apercu de la plaquette CD, independant de celui des LP */
+ .cd-project-visual {
+   background: radial-gradient(ellipse at 50% 48%, rgb(46 32 87 / 10%), transparent 60%), #f0efe9;
+ }
+ .cd-project-sheet {
+   position: relative;
+   width: min(52%, 215px);
+   aspect-ratio: 151 / 170;
+   padding: 9px;
+   background: #fff;
+   box-shadow: 0 15px 35px rgb(34 27 61 / 18%);
+   transform: rotate(3deg);
+ }
+ .cd-project-band {
+   position: relative;
+   width: 100%;
+   height: 27%;
+   border: 1px solid #a9c2d7;
+   border-radius: 8px;
+   background: #2e2057;
+   color: white;
+   font-family: Arial, sans-serif;
+ }
+ .cd-project-artist {
+   position: absolute;
+   top: 12%;
+   left: 5%;
+   right: 5%;
+   overflow: hidden;
+   font-size: clamp(10px, 1.7vw, 18px);
+   font-weight: 400;
+   white-space: nowrap;
+   text-overflow: ellipsis;
+ }
+ .cd-project-genre {
+   position: absolute;
+   right: 5%;
+   bottom: 12%;
+   left: 5%;
+   overflow: hidden;
+   font-size: clamp(6px, .85vw, 10px);
+   text-align: right;
+   white-space: nowrap;
+   text-overflow: ellipsis;
+ }
+ .coming-section { padding: 52px 0 80px; }
 
     .coming-card {
       display: flex;
@@ -579,7 +625,7 @@
       <section id="projets" aria-labelledby="projects-title">
         <div class="section-heading">
           <h2 id="projects-title">Les projets</h2>
-          <span class="section-count">03 disponibles</span>
+          <span class="section-count">04 disponibles</span>
         </div>
 
         <article class="project-card">
@@ -728,6 +774,33 @@
             </div>
           </div>
         </article>
+          <article class="project-card">
+            <div class="project-info">
+              <span class="project-status">Éditeur disponible</span>
+              <h3>Plaquettes CD</h3>
+              <p class="project-description">Créez des plaquettes CD personnalisées avec artiste, genre musical et visuel promotionnel, puis imprimez-les au format A4 portrait avec repères de découpe.</p>
+              <div class="project-meta" aria-label="Fonctionnalités">
+                <span>Couleurs personnalisables</span>
+                <span>Repères de découpe</span>
+                <span>Impression A4 portrait</span>
+              </div>
+              <a class="project-link" href="plaquettes-CD/">
+                Ouvrir l’éditeur
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </div>
+            <div class="project-visual cd-project-visual" aria-hidden="true">
+              <div class="cd-project-sheet">
+                <div class="cd-project-band">
+                  <strong class="cd-project-artist">PRODIGY</strong>
+                  <span class="cd-project-genre">MUSIQUE ÉLECTRONIQUE</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
       </section>
 
       <section class="coming-section" id="a-venir" aria-labelledby="coming-title">

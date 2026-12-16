@@ -579,7 +579,31 @@ for (const row of matrix.slice(storeHeader + 2)) {
 }
 
 storeSales = newStoreSales;          
-for (let i = 0; i < Math.min(matrix.length, 20); i++) { let row = matrix[i].map(x => String(x ?? '').toLowerCase()); if (row.some(x => x.includes('article') || x.includes('ean')) && row.some(x => x.includes('stock') || x.includes('quantit') || x.includes('magasin'))) { hdr = i; break } } let next = []; if (hdr < 0) { hdr = matrix.findIndex(row => row.some(x => String(x ?? '').toLowerCase().includes('stock'))); if (hdr < 0) throw Error('En-têtes non reconnus.'); } let h = matrix[hdr].map(x => String(x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')); let idx = (...terms) => h.findIndex(x => terms.some(t => x.includes(t))); let ei = idx('ean'), ai = idx('designation', 'libelle'), ci = idx('code article'), si = idx('stock'), vi = idx('ventes bordeaux'); if (ei < 0) ei = 0; if (ai < 0) ai = 1; if (ci < 0) ci = 2; if (vi < 0) { let bi = matrix.findIndex(row => row.some(x => String(x ?? '').toUpperCase() === 'BORDEAUX')); if (bi >= 0) { let col = matrix[bi].findIndex(x => String(x ?? '').toUpperCase() === 'BORDEAUX'); vi = col + 1 } else vi = 7 } for (let j = hdr + 1; j < matrix.length; j++) { let row = matrix[j], ean = String(row[ei] ?? '').replace(/\.0$/, '').padStart(13, '0'); if (!valid(ean)) continue; let old = data.find(r => r.ean === ean); let raw = si >= 0 ? row[si] : undefined; let stock = raw !== undefined && raw !== null && String(raw).trim() !== '' && Number.isInteger(Number(raw)) && Number(raw) >= 0 ? Number(raw) : (old?.stock ?? ''); next.push({ ean, article: String(row[ai] ?? old?.article ?? ''), code: String(row[ci] ?? old?.code ?? ''), ventes: row[vi] === '' ||
+for (let i = 0; i < Math.min(matrix.length, 20); i++) { let row = matrix[i].map(x => String(x ?? '').toLowerCase()); if (row.some(x => x.includes('article') || x.includes('ean')) && row.some(x => x.includes('stock') || x.includes('quantit') || x.includes('magasin'))) { hdr = i; break } } let next = []; if (hdr < 0) { hdr = matrix.findIndex(row => row.some(x => String(x ?? '').toLowerCase().includes('stock'))); if (hdr < 0) throw Error('En-têtes non reconnus.'); } let h = matrix[hdr].map(x => String(x ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')); let idx = (...terms) => h.findIndex(x => terms.some(t => x.includes(t))); let ei = idx('ean'), ai = idx('designation', 'libelle'), ci = idx('code article'), si = idx('stock'), vi = idx('ventes bordeaux');
+
+const ligneBordeaux = matrix.findIndex(row =>
+  row.some(cell =>
+    String(cell ?? '').trim().toUpperCase() === 'BORDEAUX'
+  )
+);
+
+if (ligneBordeaux >= 0) {
+  const colonneBordeaux = matrix[ligneBordeaux].findIndex(cell =>
+    String(cell ?? '').trim().toUpperCase() === 'BORDEAUX'
+  );
+
+  const mesures = matrix[ligneBordeaux + 1] || [];
+
+  const mesureStock = mesures.findIndex((cell, index) =>
+    index >= colonneBordeaux &&
+    index < colonneBordeaux + 3 &&
+    String(cell ?? '').toLowerCase().includes('stock')
+  );
+
+  if (mesureStock >= 0) {
+    si = mesureStock;
+  }
+} if (ei < 0) ei = 0; if (ai < 0) ai = 1; if (ci < 0) ci = 2; if (vi < 0) { let bi = matrix.findIndex(row => row.some(x => String(x ?? '').toUpperCase() === 'BORDEAUX')); if (bi >= 0) { let col = matrix[bi].findIndex(x => String(x ?? '').toUpperCase() === 'BORDEAUX'); vi = col + 1 } else vi = 7 } for (let j = hdr + 1; j < matrix.length; j++) { let row = matrix[j], ean = String(row[ei] ?? '').replace(/\.0$/, '').padStart(13, '0'); if (!valid(ean)) continue; let old = data.find(r => r.ean === ean); let raw = si >= 0 ? row[si] : undefined; let stock = raw !== undefined && raw !== null && String(raw).trim() !== '' && Number.isInteger(Number(raw)) && Number(raw) >= 0 ? Number(raw) : (old?.stock ?? ''); next.push({ ean, article: String(row[ai] ?? old?.article ?? ''), code: String(row[ci] ?? old?.code ?? ''), ventes: row[vi] === '' ||
         row[vi] === null ||
         row[vi] === undefined ||
         String(row[vi]).trim().toUpperCase() === 'NS'

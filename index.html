@@ -199,6 +199,40 @@
     }
 
     .project-card + .project-card { margin-top: 16px; }
+    /* Ordre des projets sur la page d'accueil */
+
+#projets {
+  display: flex;
+  flex-direction: column;
+}
+
+#projets .section-heading {
+  order: 0;
+}
+
+#projets .project-card:nth-of-type(1) {
+  order: 3;
+}
+
+#projets .project-card:nth-of-type(2) {
+  order: 4;
+}
+
+#projets .project-card:nth-of-type(3) {
+  order: 5;
+}
+
+#projets .project-card:nth-of-type(4) {
+  order: 6;
+}
+
+#projets .project-card:nth-of-type(5) {
+  order: 2;
+}
+
+#projets .project-card:nth-of-type(6) {
+  order: 1;
+}
 
     .project-info {
       display: flex;

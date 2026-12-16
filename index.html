@@ -494,6 +494,86 @@
    white-space: nowrap;
    text-overflow: ellipsis;
  }
+    /* Illustrations des outils de réassort */
+
+.reassort-visual {
+  background:
+    radial-gradient(ellipse at center, #d9e6dc, transparent 70%),
+    #edf1eb;
+}
+
+.multi-visual {
+  background:
+    radial-gradient(ellipse at center, #e4ddec, transparent 70%),
+    #f0edf3;
+}
+
+.reassort-preview {
+  width: min(82%, 350px);
+  padding: 18px;
+  border-radius: 13px;
+  background: white;
+  box-shadow: 0 22px 45px rgb(30 50 40 / 18%);
+  transform: rotate(-3deg);
+  font-family: Arial, sans-serif;
+}
+
+.reassort-preview h4 {
+  margin: 0 0 14px;
+  color: #245c43;
+  font-size: 15px;
+}
+
+.reassort-preview .preview-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e5e9e5;
+  font-size: 11px;
+}
+
+.reassort-preview .alert {
+  color: #d33c35;
+  font-weight: bold;
+}
+
+.reassort-preview .warning {
+  color: #d18b19;
+  font-weight: bold;
+}
+
+.reassort-preview .success {
+  color: #328052;
+  font-weight: bold;
+}
+
+.reassort-preview .barcode {
+  height: 40px;
+  margin: 18px auto 5px;
+  width: 75%;
+  background: repeating-linear-gradient(
+    90deg,
+    #17231f 0 2px,
+    white 2px 4px,
+    #17231f 4px 5px,
+    white 5px 8px
+  );
+}
+
+.reassort-preview .barcode-number {
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.multi-preview h4 {
+  color: #49346c;
+}
+
+.multi-preview .preview-line {
+  align-items: center;
+}
  .coming-section { padding: 52px 0 80px; }
 
     .coming-card {
@@ -834,6 +914,33 @@
     </a>
 
   </div>
+
+  <div class="project-visual reassort-visual" aria-hidden="true">
+    <div class="reassort-preview">
+
+      <h4>⚡ RÉASSORT AUDIO</h4>
+
+      <div class="preview-line">
+        <span>Stock Bordeaux</span>
+        <span class="alert">● RUPTURE</span>
+      </div>
+
+      <div class="preview-line">
+        <span>Couverture prévisionnelle</span>
+        <span class="warning">⚠ 8 jours</span>
+      </div>
+
+      <div class="preview-line">
+        <span>Lille / Lyon Bellecour</span>
+        <span class="success">↗ Comparatif</span>
+      </div>
+
+      <div class="barcode"></div>
+      <div class="barcode-number">0191404167311</div>
+
+    </div>
+  </div>
+
 </article>
      
   <article class="project-card">
@@ -861,7 +968,36 @@
       Ouvrir Réassort Multirayons ↗
     </a>
 
+   </div>
+
+  <div class="project-visual multi-visual" aria-hidden="true">
+    <div class="reassort-preview multi-preview">
+
+      <h4>📦 RÉASSORT MULTIRAYONS</h4>
+
+      <div class="preview-line">
+        <span>🎵 Audio</span>
+        <span class="alert">● 12 alertes</span>
+      </div>
+
+      <div class="preview-line">
+        <span>📚 Livres</span>
+        <span class="warning">● 5 alertes</span>
+      </div>
+
+      <div class="preview-line">
+        <span>🎬 Vidéo</span>
+        <span class="success">● Stock OK</span>
+      </div>
+
+      <div class="preview-line">
+        <span>🎲 Jeux & Jouets</span>
+        <span class="warning">● 3 alertes</span>
+      </div>
+
+    </div>
   </div>
+
 </article>
 
 <section class="coming-section" id="a-venir" aria-labelledby="coming-title">

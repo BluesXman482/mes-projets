@@ -269,15 +269,21 @@
 @page {
     size: A4 portrait;
     margin: 10mm 10mm 17mm 10mm;
+}
 
-    @bottom-center {
+@media print {
+    body::after {
         content: "© 2026 Dominique · Fnac Bordeaux | ROCK'N'TOOLS";
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        text-align: center;
         font-family: Arial, sans-serif;
         font-size: 8pt;
         color: #888888;
     }
 }
-    }
 </style>
 <style>
     .tabs {

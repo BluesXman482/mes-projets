@@ -290,7 +290,6 @@
     }
 
 }
-<style>
     .tabs {
         display: flex;
         gap: 8px;
@@ -378,7 +377,21 @@
     
 } /* Fin du bloc @media print */
     
+
+    /* Troisième onglet : Hit Bordeaux */
+    .hit-title-button { background: transparent; color: #172334; font-weight: 700; padding: 4px 2px; text-align: left; }
+    .hit-title-button:hover { text-decoration: underline; }
+    .hit-detail td { background: #f4f6fb; }
+    .hit-detail ul { margin: 6px 0; padding-left: 22px; }
+    .hit-detail li { margin: 5px 0; }
+    .hit-rank { font-weight: 800; }
+    #hitBody td:last-child, #hitBody + tr td:last-child { text-align: right; }
+    #hitPane .controls { margin: 12px 0; }
+    #hitEdition { min-width: 180px; }
+    @media print { .hit-print-table { width: 100%; border-collapse: collapse; font-size: 11pt; } .hit-print-table td, .hit-print-table th { padding: 6px; border-bottom: 1px solid #ccc; } .hit-print-table ul { font-size: 9pt; } }
 </style>
+</head>
+<body>
     <a href="https://bluesxman482.github.io/mes-projets/"
    target="_blank"
    rel="noopener noreferrer"
@@ -397,8 +410,7 @@
     <div>Ventes • stocks • codes-barres EAN-13</div>
 </header>
 <main>
-    <nav class="tabs noprint"><button type="button" class="active" id="tabStock">📦 Réassort</button><button
-            type="button" id="tabHare">🐇 Magasins lièvres</button></nav>
+    <nav class="tabs noprint"><button type="button" class="active" id="tabStock">📦 Réassort</button><button type="button" id="tabHare">🐇 Magasins lièvres</button><button type="button" id="tabHit">🏆 Hit Bordeaux</button></nav>
     <div id="stockPane" class="tabpane">
         <section>
             <h2>1. Relevé</h2>
@@ -506,6 +518,41 @@
                 </table>
             </div>
         </section>
+    </div>
+
+    <div id="hitPane" class="tabpane" hidden>
+      <section>
+        <h2>🏆 Hit des ventes Bordeaux</h2>
+        <p class="note">Classement décroissant par titre : toutes les éditions et tous les formats associés sont additionnés. Les références non associées restent distinctes. Les EAN et codes-barres sont réservés au réassort.</p>
+        <div class="controls">
+          <input type="search" id="hitSearch" placeholder="Rechercher un titre" aria-label="Rechercher dans le hit">
+          <label>Afficher <select id="hitLimit"><option value="20">Top 20</option><option value="50">Top 50</option><option value="100">Top 100</option><option value="0">Tout le hit</option></select></label>
+          <button type="button" id="hitPrint">🖨️ Imprimer le hit</button>
+          <label><input type="checkbox" id="hitPrintDetails"> Inclure les éditions</label>
+          <button type="button" class="secondary" id="hitExport">Exporter le hit CSV</button>
+        </div>
+        <p class="note" id="hitCount" role="status"></p>
+        <div class="tablewrap"><table><thead><tr><th>Rang</th><th>Artiste / Titre (cliquer pour le détail)</th><th>Ventes Bordeaux</th></tr></thead><tbody id="hitBody"></tbody></table></div>
+      </section>
+      <section>
+        <h2>Regroupements suggérés</h2>
+        <p class="note">Même artiste et mot-clé significatif commun : vérifie chaque proposition avant de fusionner. Les refus peuvent être réaffichés.</p>
+        <div class="controls"><button type="button" id="hitRestoreSuggestions" class="secondary">Réafficher les propositions refusées</button></div>
+        <p class="note" id="hitSuggestionCount" role="status"></p>
+        <div id="hitSuggestions"></div>
+      </section>
+      <section>
+        <h2>Associer les éditions d'un même titre</h2>
+        <p class="note">Choisis une édition, puis donne-lui un titre commun. Répète pour chaque version CD, vinyle, DVD, Blu-ray, 4K ou coffret. Les associations sont mémorisées par EAN dans ce navigateur.</p>
+        <div class="controls">
+          <input type="search" id="hitEditionSearch" placeholder="Filtrer les éditions" aria-label="Filtrer les éditions">
+          <select id="hitEdition" aria-label="Édition à associer" style="max-width:360px"><option value="">Choisir une édition</option></select>
+          <input id="hitGroupName" placeholder="Titre commun" aria-label="Titre commun" style="width:270px">
+          <button type="button" id="hitAssign">Associer</button>
+          <button type="button" class="secondary" id="hitUnassign">Dissocier</button>
+        </div>
+        <p id="hitAssociationMessage" class="note" role="status"></p>
+      </section>
     </div>
 </main>
 <div id="printarea" class="printonly"></div>
@@ -710,7 +757,158 @@ if (ligneBordeaux >= 0) {
 data = next; save(); render(); $('message').textContent = next.length + ' références importées. ' + (si < 0 ? 'Pas de colonne stock détectée : stocks existants conservés si possible.' : 'Colonne stock détectée.')
         }
         $('file').addEventListener('change', async e => { let f = e.target.files[0]; if (!f) return; try { let matrix; if (/\.csv$/i.test(f.name)) { let text = await f.text(), sep = (text.split(/\r?\n/)[0].match(/;/g) || []).length > 0 ? ';' : ','; matrix = text.replace(/^\ufeff/, '').split(/\r?\n/).filter(Boolean).map(line => { let out = [], v = '', quoted = false; for (let i = 0; i < line.length; i++) { let c = line[i]; if (c === '"') { if (quoted && line[i + 1] === '"') { v += '"'; i++ } else quoted = !quoted } else if (c === sep && !quoted) { out.push(v); v = '' } else v += c } out.push(v); return out }) } else { if (!window.XLSX) throw Error('Bibliothèque XLSX indisponible. Utilise un CSV ou connecte-toi à Internet.'); let wb = XLSX.read(await f.arrayBuffer(), { type: 'array' }); matrix = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false }) } ingest(matrix) } catch (err) { $('message').textContent = 'Import impossible : ' + err.message } e.target.value = '' }); render()
+
+        // HIT BORDEAUX: separate grouping metadata; original stock and hare data are unchanged.
+        const hitKey = 'rockntools-hit-bordeaux-groups-v1';
+        let hitGroups = {};
+        try { hitGroups = JSON.parse(localStorage.getItem(hitKey)) || {}; } catch { hitGroups = {}; }
+        const hitNorm = s => String(s ?? '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+        const hitSave = () => { try { localStorage.setItem(hitKey, JSON.stringify(hitGroups)); } catch { $('hitAssociationMessage').textContent = 'Enregistrement impossible : espace local saturé.'; } };
+        const hitRows = () => data.filter(r => r && r.article && r.ean && r.ventes !== null && Number.isFinite(Number(r.ventes)));
+        function hitAutomaticName(r) {
+          const parts = String(r.article || '').split('/').map(x => x.trim()).filter(Boolean);
+          if (parts.length < 2) return r.article;
+          const artist = hitNorm(parts[parts.length - 1]).replace(/[^a-z0-9]/g, '');
+          const title = hitNorm(parts[0]).replace(/[^a-z0-9]/g, '');
+          // Conservative, verified title-specific rule; never merges unrelated artists.
+          if (artist === 'lngshot' && title.startsWith('swish')) return 'S W I S H/LNGSHOT';
+          return r.article;
+        }
+        function hitRanked() {
+          const groups = new Map();
+          for (const r of hitRows()) {
+            const name = hitGroups[r.ean] || hitAutomaticName(r);
+            const k = hitNorm(name);
+            if (!k) continue;
+            if (!groups.has(k)) groups.set(k, { name, ventes: 0, editions: [] });
+            const g = groups.get(k);
+            g.ventes += Number(r.ventes);
+            g.editions.push(r);
+          }
+          return [...groups.values()].sort((a,b) => b.ventes - a.ventes || a.name.localeCompare(b.name,'fr')).map((g,i) => ({...g, rank:i+1}));
+        }
+        function hitVisible() {
+          const q = hitNorm($('hitSearch').value);
+          const n = Number($('hitLimit').value);
+          const result = hitRanked().filter(g => !q || hitNorm(g.name).includes(q) || g.editions.some(r => hitNorm(r.article).includes(q)));
+          return n ? result.slice(0,n) : result;
+        }
+        function hitEditions() {
+          const q = hitNorm($('hitEditionSearch').value);
+          const previous = $('hitEdition').value;
+          const editions = data.filter(r => r?.ean && r.article && (!q || hitNorm(r.article + ' ' + r.ean).includes(q))).sort((a,b) => a.article.localeCompare(b.article,'fr'));
+          $('hitEdition').innerHTML = '<option value="">Choisir une édition</option>' + editions.map(r => `<option value="${esc(r.ean)}">${esc(r.article)} (${esc(r.ean)})</option>`).join('');
+          if (editions.some(r => r.ean === previous)) $('hitEdition').value = previous;
+        }
+        const hitRejectKey = 'rockntools-hit-bordeaux-rejected-v1';
+        let hitRejected = {};
+        try { hitRejected = JSON.parse(localStorage.getItem(hitRejectKey)) || {}; } catch { hitRejected = {}; }
+        const hitSaveRejected = () => { try { localStorage.setItem(hitRejectKey, JSON.stringify(hitRejected)); } catch {} };
+        function hitSuggestions() {
+          const candidates = new Map();
+          for (const r of hitRows()) {
+            if (hitGroups[r.ean]) continue;
+            const parts = r.article.split('/').map(x => x.trim()).filter(Boolean);
+            if (parts.length < 2) continue;
+            const title = hitNorm(parts[0]).replace(/[^a-z0-9 ]/g, '').trim();
+            const artist = hitNorm(parts[parts.length - 1]).replace(/[^a-z0-9 ]/g, '').trim();
+            if (title.length < 4 || artist.length < 2) continue;
+            // A sequence of spaced letters (S W I S H) is one word.
+            const compact = title.replace(/\b(?:[a-z] ){2,}[a-z]\b/g, m => m.replace(/ /g, ''));
+            const first = compact.split(/ +/)[0];
+            const generic = new Set(['best','love','live','the','plus','greatest','hits','edition','album','music','new','original','soundtrack']);
+            const keyword = first.length >= 4 && !generic.has(first) ? first : compact;
+            const key = artist + '|' + keyword;
+            if (!candidates.has(key)) candidates.set(key, { key, title: parts[0], artist: parts[parts.length - 1], rows: [] });
+            candidates.get(key).rows.push(r);
+          }
+          return [...candidates.values()].filter(g => new Set(g.rows.map(r => r.ean)).size > 1 && !hitRejected[g.key])
+            .sort((a,b) => b.rows.reduce((n,r) => n + Number(r.ventes),0) - a.rows.reduce((n,r) => n + Number(r.ventes),0));
+        }
+        function renderHitSuggestions() {
+          const suggestions = hitSuggestions();
+          $('hitSuggestionCount').textContent = suggestions.length + ' regroupement(s) à examiner';
+          $('hitSuggestions').innerHTML = suggestions.map((g,i) => `<div class="card" style="margin:10px 0;padding:12px;border:1px solid #ddd;border-radius:8px"><b>${esc(g.title)} / ${esc(g.artist)}</b> · ${g.rows.reduce((n,r) => n + Number(r.ventes),0)} ventes · ${g.rows.length} éditions<ul>${g.rows.map(r => `<li>${esc(r.article)} : ${Number(r.ventes)} vente(s)</li>`).join('')}</ul><button type="button" data-suggest="${i}" data-action="accept">✅ Regrouper</button> <button type="button" class="secondary" data-suggest="${i}" data-action="reject">❌ Refuser</button></div>`).join('') || '<p class="note">Aucune nouvelle proposition pour cet import.</p>';
+        }
+        $('hitSuggestions').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-suggest]'); if (!btn) return;
+          const g = hitSuggestions()[Number(btn.dataset.suggest)]; if (!g) return;
+          if (btn.dataset.action === 'accept') {
+            const name = g.title + '/' + g.artist;
+            for (const r of g.rows) hitGroups[r.ean] = name;
+            hitSave();
+          } else { hitRejected[g.key] = true; hitSaveRejected(); }
+          renderHit();
+        });
+        $('hitRestoreSuggestions').addEventListener('click', () => { hitRejected = {}; hitSaveRejected(); renderHit(); });
+        function hitSupport(r) {
+          if (r.support) return String(r.support);
+          const t = hitNorm(r.article);
+          if (/blu[ -]?ray|\bbluray\b/.test(t)) return 'Blu-ray';
+          if (/\b4k\b|ultra hd/.test(t)) return '4K UHD';
+          if (/\bdvd\b/.test(t)) return 'DVD';
+          if (/\bvinyle?s?\b|\blp\b|\b33 ?t\b|gatefold|180gr|180 gr/.test(t)) return 'Vinyle (déduit du libellé)';
+          if (/\bcd\b|digisleeve|digipack/.test(t)) return 'CD (déduit du libellé)';
+          return 'Support non précisé';
+        }
+        function renderHit() {
+          const rows = hitVisible();
+          $('hitCount').textContent = hitRanked().length + ' titres classés · ' + hitRows().length + ' éditions avec ventes renseignées · ' + rows.length + ' affichés';
+          $('hitBody').innerHTML = rows.map(g => `<tr><td class="hit-rank">${g.rank}</td><td><button type="button" class="hit-title-button" data-hit-rank="${g.rank}" aria-expanded="false">▸ ${esc(g.name)}</button> <small>(${g.editions.length} édition(s))</small></td><td><strong>${g.ventes}</strong></td></tr><tr class="hit-detail" id="hit-detail-${g.rank}" hidden><td></td><td colspan="2"><strong>Détail des éditions</strong><ul>${g.editions.map(r => `<li><strong>${esc(hitSupport(r))}</strong> · ${esc(r.article)} : <b>${r.ventes}</b> vente(s)</li>`).join('')}</ul></td></tr>`).join('') || '<tr><td colspan="3">Aucun titre à afficher. Importe un fichier dans Réassort.</td></tr>';
+          hitEditions();
+          renderHitSuggestions();
+        }
+        $('hitBody').addEventListener('click', e => {
+          const b = e.target.closest('[data-hit-rank]'); if (!b) return;
+          const detail = $('hit-detail-' + b.dataset.hitRank);
+          detail.hidden = !detail.hidden;
+          b.setAttribute('aria-expanded', String(!detail.hidden));
+          b.textContent = (detail.hidden ? '▸' : '▾') + b.textContent.slice(1);
+        });
+        function hitTab(which) {
+          for (const [pane,tab] of [['stockPane','tabStock'],['harePane','tabHare'],['hitPane','tabHit']]) {
+            $(pane).hidden = pane !== which;
+            $(tab).classList.toggle('active',pane === which);
+          }
+          if (which === 'hitPane') renderHit();
+        }
+        $('tabHit').addEventListener('click', () => hitTab('hitPane'));
+        // Override only the navigation display state, not the existing listeners' business logic.
+        $('tabStock').addEventListener('click', () => hitTab('stockPane'));
+        $('tabHare').addEventListener('click', () => hitTab('harePane'));
+        $('hitSearch').addEventListener('input', renderHit);
+        $('hitLimit').addEventListener('change', renderHit);
+        $('hitEditionSearch').addEventListener('input', hitEditions);
+        $('hitEdition').addEventListener('change', () => { $('hitGroupName').value = hitGroups[$('hitEdition').value] || ''; });
+        $('hitAssign').addEventListener('click', () => {
+          const ean = $('hitEdition').value, name = $('hitGroupName').value.trim();
+          if (!ean || !name) { $('hitAssociationMessage').textContent = 'Choisis une édition et indique un titre commun.'; return; }
+          hitGroups[ean] = name; hitSave(); renderHit(); $('hitEdition').value = ean;
+          $('hitAssociationMessage').textContent = 'Édition associée à « ' + name + ' ».';
+        });
+        $('hitUnassign').addEventListener('click', () => {
+          const ean = $('hitEdition').value; if (!ean) return;
+          delete hitGroups[ean]; hitSave(); renderHit(); $('hitEdition').value = ean;
+          $('hitGroupName').value = ''; $('hitAssociationMessage').textContent = 'Association supprimée.';
+        });
+        function hitCsv(rows,filename) {
+          const csv = '\ufeff' + rows.map(row => row.map(x => '"' + String(x ?? '').replace(/"/g,'""') + '"').join(';')).join('\r\n');
+          const a = document.createElement('a'); const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+          a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
+        }
+        $('hitExport').addEventListener('click', () => hitCsv([['Rang','Titre','Ventes Bordeaux','Nombre éditions'], ...hitVisible().map(g => [g.rank,g.name,g.ventes,g.editions.length])], 'hit_bordeaux.csv'));
+        $('hitPrint').addEventListener('click', () => {
+          const rows = hitVisible(); if (!rows.length) { alert('Aucun titre à imprimer.'); return; }
+          const details = $('hitPrintDetails').checked;
+          $('printarea').innerHTML = '<h2>🏆 HIT DES VENTES BORDEAUX</h2><p>Édité le ' + new Date().toLocaleDateString('fr-FR') + ' · ' + rows.length + ' titres · Toutes éditions et formats associés cumulés</p>' +
+            '<table class="hit-print-table"><thead><tr><th>Rang</th><th>Artiste / Titre</th><th>Ventes</th></tr></thead><tbody>' + rows.map(g => `<tr><td>${g.rank}</td><td><strong>${esc(g.name)}</strong>${details ? '<ul>' + g.editions.map(r => `<li>${esc(r.article)} : ${r.ventes}</li>`).join('') + '</ul>' : ''}</td><td>${g.ventes}</td></tr>`).join('') + '</tbody></table>';
+          window.print();
+        });
+        // After a successful import, refresh the hit; no change to ingest() itself.
+        const hitObserver = new MutationObserver(() => renderHit()); hitObserver.observe($('message'), {childList:true, characterData:true, subtree:true});
+        renderHit();
+
     })();
 </script>
-
+</body>
 </html>

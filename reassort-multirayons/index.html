@@ -413,13 +413,13 @@
     <div id="stockPane" class="tabpane">
         <section>
             <h2>1. Relevé</h2>
-            <p class="note">Ventes et stocks préchargés. Importer un nouveau rappot pour les actualiser.</p>
+            <p class="note">Ventes et stocks préchargés depuis la dernière utilisation. Importer un nouveau rappot pour les actualiser.</p>
             <div class="controls"><label class="file">Importer Excel / CSV <input id="file" type="file"
                         accept=".xlsx,.xls,.csv" hidden></label><button class="secondary" id="export">Exporter CSV avec
                     stocks</button><button class="secondary" id="reset">Repartir du relevé initial</button></div>
             <p class="note">Pour importer un Excel, cliquez sur Importer Excel / CSV.
-                Le CSV fonctionne sans connexion. Colonnes reconnues : EAN, Article, Code article,
-                Quantités vendues, Stock. Le fichier Excel d'origine sans stock est également accepté.</p>
+                Colonnes reconnues : EAN, Article, Code article, Quantités vendues, Stock
+                Le fichier Excel d'origine sans stock est également accepté.</p>
             <p id="message" role="status"></p>
         </section>
         <section>

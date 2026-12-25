@@ -520,7 +520,7 @@
     <div id="hitPane" class="tabpane" hidden>
       <section>
         <h2>🏆 Hit des ventes Bordeaux</h2>
-        <p class="note">Classement décroissant par titre : toutes les éditions et tous les formats associés sont additionnés. Les références non associées restent distinctes. Les EAN et codes-barres sont réservés au réassort.</p>
+        <p class="note">Classement décroissant par titre : toutes les éditions et tous les formats associés sont additionnés. Les références non associées restent distinctes. Les stocks sont détaillés par référence et cumulés par titre. Si une valeur manque, le total est indiqué comme partiel ou NS.</p>
         <div class="controls">
           <input type="search" id="hitSearch" placeholder="Rechercher un titre" aria-label="Rechercher dans le hit">
           <label>Afficher <select id="hitLimit"><option value="20">Top 20</option><option value="50">Top 50</option><option value="100">Top 100</option><option value="0">Tout le hit</option></select></label>
@@ -529,7 +529,7 @@
           <button type="button" class="secondary" id="hitExport">Exporter le hit CSV</button>
         </div>
         <p class="note" id="hitCount" role="status"></p>
-        <div class="tablewrap"><table><thead><tr><th>Rang</th><th>Artiste / Titre (cliquer pour le détail)</th><th>Ventes Bordeaux</th></tr></thead><tbody id="hitBody"></tbody></table></div>
+        <div class="tablewrap"><table><thead><tr><th>Rang</th><th>Artiste / Titre (cliquer pour le détail)</th><th>Ventes Bordeaux</th><th>Stock total BX</th></tr></thead><tbody id="hitBody"></tbody></table></div>
       </section>
       <section>
         <h2>Regroupements suggérés</h2>
@@ -848,10 +848,20 @@ data = next; save(); render(); $('message').textContent = next.length + ' réfé
           if (/\bcd\b|digisleeve|digipack/.test(t)) return 'CD (déduit du libellé)';
           return 'Support non précisé';
         }
+        function hitStock(r) {
+          if (r.stock === '' || r.stock === null || r.stock === undefined || String(r.stock).trim().toUpperCase() === 'NS') return null;
+          const n = Number(r.stock);
+          return Number.isInteger(n) && n >= 0 ? n : null;
+        }
+        function hitStockSummary(g) {
+          const known = g.editions.map(hitStock).filter(n => n !== null);
+          return known.length === g.editions.length ? String(known.reduce((a,b) => a+b,0)) :
+            known.length ? known.reduce((a,b) => a+b,0) + ' (partiel, ' + (g.editions.length-known.length) + ' inconnu(s))' : 'NS';
+        }
         function renderHit() {
           const rows = hitVisible();
           $('hitCount').textContent = hitRanked().length + ' titres classés · ' + hitRows().length + ' éditions avec ventes renseignées · ' + rows.length + ' affichés';
-          $('hitBody').innerHTML = rows.map(g => `<tr><td class="hit-rank">${g.rank}</td><td><button type="button" class="hit-title-button" data-hit-rank="${g.rank}" aria-expanded="false">▸ ${esc(g.name)}</button> <small>(${g.editions.length} édition(s))</small></td><td><strong>${g.ventes}</strong></td></tr><tr class="hit-detail" id="hit-detail-${g.rank}" hidden><td></td><td colspan="2"><strong>Détail des éditions</strong><ul>${g.editions.map(r => `<li><strong>${esc(hitSupport(r))}</strong> · ${esc(r.article)} : <b>${r.ventes}</b> vente(s)</li>`).join('')}</ul></td></tr>`).join('') || '<tr><td colspan="3">Aucun titre à afficher. Importe un fichier dans Analyse des Ventes.</td></tr>';
+          $('hitBody').innerHTML = rows.map(g => `<tr><td class="hit-rank">${g.rank}</td><td><button type="button" class="hit-title-button" data-hit-rank="${g.rank}" aria-expanded="false">▸ ${esc(g.name)}</button> <small>(${g.editions.length} édition(s))</small></td><td><strong>${g.ventes}</strong></td><td><strong>${hitStockSummary(g)}</strong></td></tr><tr class="hit-detail" id="hit-detail-${g.rank}" hidden><td></td><td colspan="3"><strong>Détail des éditions</strong><ul>${g.editions.map(r => `<li><strong>${esc(hitSupport(r))}</strong> · ${esc(r.article)} · EAN ${esc(r.ean)} : <b>${r.ventes}</b> vente(s) · <b>Stock BX : ${hitStock(r) ?? 'NS'}</b></li>`).join('')}</ul></td></tr>`).join('') || '<tr><td colspan="4">Aucun titre à afficher. Importe un fichier dans Analyse des Ventes.</td></tr>';
           hitEditions();
           renderHitSuggestions();
         }
@@ -893,12 +903,12 @@ data = next; save(); render(); $('message').textContent = next.length + ' réfé
           const a = document.createElement('a'); const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
           a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
         }
-        $('hitExport').addEventListener('click', () => hitCsv([['Rang','Titre','Ventes Bordeaux','Nombre éditions'], ...hitVisible().map(g => [g.rank,g.name,g.ventes,g.editions.length])], 'hit_bordeaux.csv'));
+        $('hitExport').addEventListener('click', () => hitCsv([['Rang','Titre','Ventes Bordeaux','Stock total Bordeaux','Nombre éditions'], ...hitVisible().map(g => [g.rank,g.name,g.ventes,hitStockSummary(g),g.editions.length])], 'hit_bordeaux.csv'));
         $('hitPrint').addEventListener('click', () => {
           const rows = hitVisible(); if (!rows.length) { alert('Aucun titre à imprimer.'); return; }
           const details = $('hitPrintDetails').checked;
           $('printarea').innerHTML = '<h2>🏆 HIT DES VENTES BORDEAUX</h2><p>Édité le ' + new Date().toLocaleDateString('fr-FR') + ' · ' + rows.length + ' titres · Toutes éditions et formats associés cumulés</p>' +
-            '<table class="hit-print-table"><thead><tr><th>Rang</th><th>Artiste / Titre</th><th>Ventes</th></tr></thead><tbody>' + rows.map(g => `<tr><td>${g.rank}</td><td><strong>${esc(g.name)}</strong>${details ? '<ul>' + g.editions.map(r => `<li>${esc(r.article)} : ${r.ventes}</li>`).join('') + '</ul>' : ''}</td><td>${g.ventes}</td></tr>`).join('') + '</tbody></table>';
+            '<table class="hit-print-table"><thead><tr><th>Rang</th><th>Artiste / Titre</th><th>Ventes</th><th>Stock total BX</th></tr></thead><tbody>' + rows.map(g => `<tr><td>${g.rank}</td><td><strong>${esc(g.name)}</strong>${details ? '<ul>' + g.editions.map(r => `<li>${esc(r.article)} · EAN ${esc(r.ean)} : ${r.ventes} ventes · Stock BX : ${hitStock(r) ?? 'NS'}</li>`).join('') + '</ul>' : ''}</td><td>${g.ventes}</td><td>${hitStockSummary(g)}</td></tr>`).join('') + '</tbody></table>';
           window.print();
         });
         // After a successful import, refresh the hit; no change to ingest() itself.

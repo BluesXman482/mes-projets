@@ -237,6 +237,7 @@
 #projets .project-card:nth-of-type(8) {
   order: 3;
 }
+  #projets .project-card:nth-of-type(9) { order: 9; }
     .project-info {
       display: flex;
       flex-direction: column;
@@ -1121,6 +1122,28 @@ body { background: #10182f url("./IMG_0036.jpeg") center center / cover fixed no
         <div class="preview-line"><span>📊 Ventes Bordeaux</span><span class="success">↗ Classement</span></div>
         <div class="preview-line"><span>🏬 Comparaison</span><span class="warning">6 Fnac</span></div>
         <div class="preview-line"><span>📅 Régularité</span><span class="success">14 mois</span></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- GENERATEUR EAN13 ET QR CODE SKU : dernier projet -->
+  <article class="project-card">
+    <div class="project-info">
+      <span class="project-status">Outil disponible</span>
+      <h3>Générateur EAN-13 &amp; QR codes SKU</h3>
+      <p class="project-description">Importez un fichier Excel et choisissez entre un code-barres EAN-13 et un QR code pour les SKU de 5 à 8 chiffres. Préparez un fichier imprimable avec filtres et aperçu.</p>
+      <div class="project-meta" aria-label="Fonctionnalités">
+        <span>Import Excel</span><span>EAN-13</span><span>QR code SKU</span><span>Fichier imprimable</span>
+      </div>
+      <a class="project-link" href="generateur_qrcode/">Ouvrir le générateur ↗</a>
+    </div>
+    <div class="project-visual multi-visual" aria-hidden="true">
+      <div class="reassort-preview multi-preview">
+        <h4>EAN-13 / QR CODE SKU</h4>
+        <div class="preview-line"><span>EAN-13</span><span class="success">Code-barres</span></div>
+        <div class="preview-line"><span>SKU 5 à 8 chiffres</span><span class="success">QR code</span></div>
+        <div class="preview-line"><span>Export</span><span class="warning">Excel imprimable</span></div>
+        <div class="barcode"></div><div class="barcode-number">EAN-13 · SKU</div>
       </div>
     </div>
   </article>

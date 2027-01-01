@@ -364,7 +364,38 @@
       customGenre: ""
     }];
     let nextId = 2;
-    const genres = genreCatalog.getGenres();
+    const fallbackGenres = [
+      "60's - 70's",
+      "80's Punk - Post Punk",
+      "Afrique",
+      "Amérique Latine",
+      "Blues",
+      "Brésil",
+      "Country",
+      "Europe",
+      "Hard-Heavy-Métal",
+      "Indépendant",
+      "jazz",
+      "k-pop",
+      "musique classique",
+      "Musique électronique",
+      "musiques de films",
+      "musiques du monde",
+      "Orient",
+      "Pop-Rock",
+      "R'n'B - Funk - Disco",
+      "Reggae",
+      "Rock français",
+      "Rock'n'Roll",
+      "Salsa",
+      "soul 60's",
+      "Variété française"
+    ];
+    const hasSharedGenreCatalog = Boolean(window.genreCatalog);
+    const genreCatalogApi = window.genreCatalog || {
+      getGenres: () => [...fallbackGenres],
+      rememberGenre: () => {}
+    };
 
     const editorList = document.getElementById("editor-list");
     const previewList = document.getElementById("preview-list");
@@ -465,9 +496,9 @@
             item.detail = value;
             renderPreview();
           }),
-          makeSelect("Genre musical", item.genre, genreCatalog.getGenres(), value => {
+          makeSelect("Genre musical", item.genre, genreCatalogApi.getGenres(), value => {
             item.genre = value;
-            genreCatalog.rememberGenre(value);
+            genreCatalogApi.rememberGenre(value);
             renderEditor();
           }),
           makeInput("Genre libre (facultatif)", item.customGenre || "", "Ex. Garage rock", value => {
@@ -480,9 +511,12 @@
         editorList.append(card);
       });
 
-      status.textContent = labels.length
+      const labelStatus = labels.length
         ? `${labels.length} étiquette${labels.length > 1 ? "s" : ""} — ${Math.ceil(labels.length / 7)} page${Math.ceil(labels.length / 7) > 1 ? "s" : ""} à imprimer.`
         : "Aucune étiquette. Ajoutez-en une pour commencer.";
+      status.textContent = hasSharedGenreCatalog
+        ? labelStatus
+        : `${labelStatus} Catalogue local de secours : les genres choisis ne sont pas mémorisés.`;
 
       renderPreview();
     }
